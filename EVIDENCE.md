@@ -81,3 +81,7 @@ The user requested project orientation, control over saving and visual explanati
 Codex replaced automatic history writes with explicit IndexedDB transactions. The browser checks cover cancellation, saving, discarding, switching to a previous run and reloading a saved report. An initial rapid cancel and reopen test timed out. Handling the form submission and Escape directly fixed the timing issue. The revised test passed locally, including navigation between About and a pending run.
 
 The [scan charts](evidence/scan-insights.png) use measured scenario, assertion and contract data. The original full suite showed 11 failed scenarios, including nine silent failures. The repaired suite passed 23/23. This comparison covers all built-in scenarios, a broader set than the six targeted defects in the benchmark. Chromium also verified chart grouping and navigation to individual evidence, mobile layout at 390 px, and one suite request. All 22 Node tests and three browser tests passed locally.
+
+### First-visit introduction · 2026-12-24
+
+Added a short explanation above Resilience lab and a first action using the default null-price test. The Chromium dashboard suite passed, including placement and horizontal overflow checks at 390 and 1280 pixels. See the [updated dashboard](evidence/dashboard.png).

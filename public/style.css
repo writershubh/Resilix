@@ -53,6 +53,27 @@ a {
 main {
   padding-block: 30px 60px;
 }
+.lab-intro {
+  margin-bottom: 26px;
+  padding: 20px clamp(16px, 3vw, 30px);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--wash);
+}
+.lab-intro h2 {
+  font-size: clamp(21px, 2.2vw, 27px);
+  line-height: 1.25;
+}
+.lab-intro p {
+  max-width: 95ch;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.lab-intro strong {
+  color: var(--accent);
+}
 .row {
   justify-content: space-between;
   flex-wrap: wrap;

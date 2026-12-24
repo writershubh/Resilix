@@ -13,6 +13,13 @@ const server = createServer().listen(0, "127.0.0.1", async () => {
     page.on("pageerror", (e) => console.error("Page error", e));
     page.setDefaultTimeout(10000);
     await page.goto("http://127.0.0.1:" + server.address().port);
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const intro = await page.locator(".lab-intro").boundingBox();
+      const lab = await page.locator("#lab h1").boundingBox();
+      assert.ok(intro && intro.y + intro.height <= lab.y);
+      assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    }
     await page.click("#aboutLink");
     await page.locator("#about .pipeline").waitFor();
     await page.screenshot({ path: "evidence/about.png", fullPage: true });
