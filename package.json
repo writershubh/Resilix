@@ -2,14 +2,16 @@
   "name": "resilix",
   "version": "0.1.0",
   "description": "Frontend resilience testing console",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test test/contracts.test.js",
+    "test": "node --test test/contracts.test.js test/config.test.js",
     "test:browser": "node --test test/browser.test.js",
     "evidence": "node src/evidence.js",
     "test:export": "playwright test",
-    "validate": "node src/validate.js"
+    "validate": "node src/validate.js",
+    "benchmark": "node test/benchmark.js",
+    "test:ui": "node test/ui-smoke.js"
   },
   "keywords": [],
   "author": "",

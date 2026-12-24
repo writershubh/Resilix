@@ -1,0 +1,842 @@
+[
+  {
+    "id": "price-null",
+    "mode": "fragile",
+    "status": "failed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": false
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": false
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": false
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": false
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "price-type",
+    "mode": "fragile",
+    "status": "failed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": false
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": false
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": true
+  },
+  {
+    "id": "cart-total",
+    "mode": "fragile",
+    "status": "failed",
+    "checks": [
+      {
+        "name": "Result visible",
+        "pass": true
+      },
+      {
+        "name": "Cart total matches line items",
+        "pass": false
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": true
+  },
+  {
+    "id": "checkout-error",
+    "mode": "fragile",
+    "status": "failed",
+    "checks": [
+      {
+        "name": "Result visible",
+        "pass": true
+      },
+      {
+        "name": "Exactly one order request",
+        "pass": true
+      },
+      {
+        "name": "Order state matches response",
+        "pass": false
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": true
+  },
+  {
+    "id": "checkout-double",
+    "mode": "fragile",
+    "status": "failed",
+    "checks": [
+      {
+        "name": "Result visible",
+        "pass": true
+      },
+      {
+        "name": "Exactly one order request",
+        "pass": false
+      },
+      {
+        "name": "Order state matches response",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 2,
+    "silent": true
+  },
+  {
+    "id": "search-race",
+    "mode": "fragile",
+    "status": "failed",
+    "checks": [
+      {
+        "name": "Result visible",
+        "pass": true
+      },
+      {
+        "name": "Latest search wins",
+        "pass": false
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [
+      "new",
+      "old"
+    ],
+    "requests": 2,
+    "silent": true
+  },
+  {
+    "id": "id-null",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "id-missing",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "id-type",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "title-null",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase available",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "title-missing",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase available",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "price-null",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "price-missing",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "price-type",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "stock-null",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "stock-missing",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "stock-type",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Purchase disabled",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "images-null",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase available",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "images-missing",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase available",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "rating-null",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase available",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "rating-missing",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase available",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "images-empty",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Field fallback visible",
+        "pass": true
+      },
+      {
+        "name": "Purchase available",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "http-500",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Recovery message visible",
+        "pass": true
+      },
+      {
+        "name": "Retry available",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "offline",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Recovery message visible",
+        "pass": true
+      },
+      {
+        "name": "Retry available",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "delay",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Catalog cards visible",
+        "pass": true
+      },
+      {
+        "name": "No invalid output",
+        "pass": true
+      },
+      {
+        "name": "Purchase available",
+        "pass": true
+      },
+      {
+        "name": "Fixture price visible",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "cart-total",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Result visible",
+        "pass": true
+      },
+      {
+        "name": "Cart total matches line items",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "checkout-error",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Result visible",
+        "pass": true
+      },
+      {
+        "name": "Exactly one order request",
+        "pass": true
+      },
+      {
+        "name": "Order state matches response",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "checkout-double",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Result visible",
+        "pass": true
+      },
+      {
+        "name": "Exactly one order request",
+        "pass": true
+      },
+      {
+        "name": "Order state matches response",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [],
+    "requests": 1,
+    "silent": false
+  },
+  {
+    "id": "search-race",
+    "mode": "robust",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "Result visible",
+        "pass": true
+      },
+      {
+        "name": "Latest search wins",
+        "pass": true
+      },
+      {
+        "name": "No uncaught errors",
+        "pass": true
+      }
+    ],
+    "order": [
+      "new",
+      "old"
+    ],
+    "requests": 2,
+    "silent": false
+  }
+]

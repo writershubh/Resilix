@@ -1,0 +1,36 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {configure,responseSchema}=require('../src/config');
+const {explain}=require('../src/explain');
+const base='http://127.0.0.1:3000';
+test('OpenAPI resolves local response and item references',()=>{
+ const schema={type:'array',items:{$ref:'#/components/schemas/Entry'}};
+ const Entry={type:'object',properties:{price:{type:'number'}}};
+ const doc={openapi:'3.0.3',components:{schemas:{Entry}},paths:{'/items':{get:{responses:{200:{content:{'application/json':{schema}}}}}}}};
+ assert.deepEqual(responseSchema(doc,'/items'),{type:'array',items:Entry});
+ assert.throws(()=>responseSchema(doc,'/other'));
+});
+test('reject external and recursive schema references',()=>{
+ assert.throws(()=>responseSchema({$ref:'https://example.org'}));
+ assert.throws(()=>responseSchema({$ref:'#/loop',loop:{$ref:'#/loop'}}));
+});
+test('restrict custom destinations and actions',()=>{
+ for(const url of ['https://example.invalid/','/products?token=abc','http://user@127.0.0.1:3000/'])
+   assert.throws(()=>configure({custom:{url,steps:[]}},base,true));
+ assert.throws(()=>configure({custom:{url:'/products',steps:[{action:'script'}]}},base,true));
+});
+test('explanation adapter handles structured response and rejects failures',async t=>{
+ const result={fault:{id:'price-null'},status:'failed',injected:{checks:[],errors:['toFixed secret']},explanation:'fallback'};
+ const prior=process.env.OPENAI_API_KEY;
+ t.after(()=>{if(prior)process.env.OPENAI_API_KEY=prior;else delete process.env.OPENAI_API_KEY});
+ delete process.env.OPENAI_API_KEY;
+ assert.equal((await explain(result)).source,'local');
+ process.env.OPENAI_API_KEY='test-only';
+ const mock=t.mock.method(global,'fetch',async(url,opts)=>{
+  assert.ok(!opts.body.includes('secret'));
+  return Response.json({output:[{content:[{type:'output_text',text:'Guard price'}]}]});
+ });
+ assert.equal((await explain(result)).text,'Guard price');
+ mock.mock.mockImplementation(async()=>new Response('',{status:429}));
+ await assert.rejects(()=>explain(result),/429/);
+});

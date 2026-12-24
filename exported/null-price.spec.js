@@ -1,18 +1,137 @@
-const {test, expect}=require('@playwright/test');
-test("Catalog handles price is null", async ({page})=>{
- await page.route('**/api/products',async route=>{
-  const f={"id":"price-null","label":"price is null","family":"Data","field":"price","kind":"null"};
-  if(f.kind==='abort')return route.abort('failed');
-  if(f.kind==='http')return route.fulfill({status:500,body:'Unavailable'});
-  const response=await route.fetch(); const data=await response.json();
-  if(f.kind==='delay')await new Promise(r=>setTimeout(r,3000));
-  if(f.kind==='null')data[0][f.field]=null;
-  if(f.kind==='omit')delete data[0][f.field];
-  if(f.kind==='type')data[0][f.field]='invalid';
-  if(f.kind==='empty')data[0][f.field]=[];
-  await route.fulfill({response,json:data});
- });
- await page.goto('/products?mode=robust');
- await expect(page.locator('#catalog article').first()).toBeVisible();
-await expect(page.getByText('Price unavailable')).toBeVisible(); await expect(page.getByRole('button',{name:'Add to cart'}).first()).toBeDisabled();
+const {test,expect}=require('@playwright/test');
+async function observe(page,config,inject,discover=false) {
+  const {fault:f,url,steps=[],schema}=config;
+  const origin=new URL(url).origin;
+  const validate=schema?new (require('ajv'))({strict:false,allErrors:true}).compile(schema):null;
+  const errors=[],checks=[],endpoints=new Set(),arrival=[];
+  let intercepted=0,observed=0,contract=null,invalidSource=false,issue='';
+  const check=(name,pass)=>checks.push({name,pass});
+  const custom=config.mode==='custom';
+  page.setDefaultTimeout(4500);
+  page.on('pageerror',e=>errors.push(custom?'Application error':e.message));
+  await page.routeWebSocket('**/*',socket=>socket.close());
+  await page.context().route('**/*',async route=>{
+    const req=route.request();
+    const target=new URL(req.url());
+    const path=target.pathname;
+    if(target.origin!==origin || (custom && !['GET','HEAD'].includes(req.method())))return route.abort();
+    const api=['xhr','fetch'].includes(req.resourceType());
+    if(api)endpoints.add(req.method()+' '+path);
+    if(!api||discover||path!==f.endpoint)return route.continue();
+    observed++;
+    try{
+      if(inject && f.kind==='abort'){await route.abort();intercepted++;return}
+      if(inject && f.kind==='http'){await route.fulfill({status:500,json:{error:'Unavailable'}});intercepted++;return}
+      const response=await route.fetch({maxRedirects:0,timeout:6000});
+      if(!response.ok())invalidSource=true;
+      if(inject && f.kind==='delay')await new Promise(r=>setTimeout(r,3000));
+      if(inject && f.kind==='double')await new Promise(r=>setTimeout(r,250));
+      if(f.kind==='race'){
+        const term=target.searchParams.get('q');
+        if((inject && term==='old')||(!inject && term==='new'))await new Promise(r=>setTimeout(r,450));
+        arrival.push(term);
+      }
+      if(validate||f.kind==='total'){
+        const json=await response.json();
+        if(validate&&!validate(json))invalidSource=true;
+        if(inject){
+          const obj=Array.isArray(json)?json[0]:json;
+          if(f.field!==undefined){
+            if(!obj||!Object.hasOwn(obj,f.field))issue='Target field absent before injection';
+            else {
+              const old=obj[f.field];
+              if(f.kind==='omit')delete obj[f.field];
+              if(f.kind==='type')obj[f.field]=typeof old==='string'?42:'invalid';
+              if(f.kind==='null')obj[f.field]=null;
+              if(f.kind==='empty')obj[f.field]=[];
+              if(JSON.stringify(old)===JSON.stringify(obj[f.field]))issue='Mutation made no change';
+            }
+          }
+          if(f.kind==='total')json.total=1;
+        }
+        if(validate)contract={valid:validate(json),errors:(validate.errors||[]).map(e=>({path:e.instancePath,rule:e.keyword}))};
+        await route.fulfill({response,json});
+      }else await route.fulfill({response});
+      if(inject)intercepted++;
+    }catch{issue='Response could not be replayed';await route.abort().catch(()=>{})}
+  });
+  const nav=await page.goto(url,{waitUntil:'domcontentloaded',timeout:12000});
+  if(!nav?.ok())issue='Page did not load successfully';
+  for(const step of steps){
+    const locator=page.locator(step.selector);
+    if(step.action==='click')await locator.click();
+    else await locator.fill(step.value);
+  }
+  if(discover){
+    await page.waitForLoadState('networkidle',{timeout:3000}).catch(()=>{});
+    return [...endpoints];
+  }
+  const visible=async locator=>locator.first().isVisible();
+  if(custom){
+    const expected=page.getByText(inject?config.after:config.before,{exact:true}).first();
+    await page.waitForFunction(()=>document.readyState==='complete').catch(()=>{});
+    await page.waitForLoadState('networkidle',{timeout:5000}).catch(()=>{});
+    await expected.waitFor({state:'visible'}).catch(()=>{});
+    check('Expected text visible',await expected.isVisible());
+  }else if(f.journey==='catalog'){
+    await page.waitForFunction(()=>!document.querySelector('#catalog').textContent.includes('Loading…')).catch(()=>{});
+    const cards=page.locator('#catalog article');
+    const first=cards.first();
+    const text=await page.locator('#catalog').innerText();
+    if(inject && ['http','abort'].includes(f.kind)){
+      check('Recovery message visible',await visible(page.getByText('Catalog unavailable')));
+      check('Retry available',await visible(page.getByRole('button',{name:'Retry'})));
+    }else{
+      check('Catalog cards visible',await page.locator('#catalog article:visible').count()===3);
+      check('No invalid output',!/NaN|undefined|₹0\.00/.test(text));
+      const field=inject?f.field:null;
+      const buy=first.getByRole('button');
+      const fallback={title:'Product unavailable',price:'Price unavailable',images:'Image unavailable',rating:'Rating unavailable'};
+      if(Object.hasOwn(fallback,field))check('Field fallback visible',await visible(first.getByText(fallback[field])));
+      if(['price','stock','id'].includes(field))check('Purchase disabled',await buy.isVisible()&&await buy.isDisabled());
+      else check('Purchase available',await buy.isVisible()&&await buy.isEnabled());
+      if(field!=='price')check('Fixture price visible',await visible(first.getByText('₹1499.00')));
+    }
+  }else{
+    if(f.journey==='checkout'){
+      const button=page.getByRole('button');
+      await button.click();
+      if(inject&&f.kind==='double')await button.evaluate(el=>el.click());
+    }
+    if(f.journey==='search'){
+      await page.fill('input','old');
+      await page.fill('input','new');
+    }
+    await page.locator('output[data-ready]').waitFor().catch(()=>{});
+    const output=page.locator('output');
+    const text=await output.innerText();
+    check('Result visible',await output.isVisible());
+    if(f.journey==='cart')check('Cart total matches line items',text==='Total ₹2998');
+    if(f.journey==='checkout'){
+      check('Exactly one order request',observed===1);
+      check('Order state matches response',text===(inject&&f.kind==='http'?'Order failed · Retry':'Order confirmed'));
+    }
+    if(f.journey==='search'){
+      if(arrival.join()!==(inject?'new,old':'old,new'))issue='Required response order was not observed';
+      check('Latest search wins',text==='New results');
+    }
+  }
+  check('No uncaught errors',errors.length===0);
+  if(invalidSource)issue='Original response violated the contract or HTTP expectation';
+  if(!observed || (inject&&!intercepted))issue='No verified matching request';
+  return {checks,errors,observed,intercepted,contract,issue,arrival,endpoints:[...endpoints],
+    passed:!issue&&checks.every(c=>c.pass)};
+}
+test('Resilix regression', async ({browser,baseURL})=>{
+  test.setTimeout(90000);
+  const config={"fault":{"id":"price-null","label":"price is null","family":"Data","field":"price","kind":"null","journey":"catalog","endpoint":"/api/products"},"mode":"robust","url":"/products?mode=robust&journey=catalog","schema":{"type":"array","minItems":1,"items":{"type":"object","required":["id","title","price","stock","images","rating"],"properties":{"id":{"type":"integer"},"title":{"type":"string"},"price":{"type":"number","minimum":0},"stock":{"type":"integer","minimum":0},"images":{"type":"array","items":{"type":"string"}},"rating":{"type":"object","required":["average","count"],"properties":{"average":{"type":"number"},"count":{"type":"integer"}}}}}}};
+  config.url=new URL(config.url,baseURL).href;
+  for(const inject of [false,true]){
+    const context=await browser.newContext({serviceWorkers:'block'});
+    try{
+      const result=await observe(await context.newPage(),config,inject);
+      expect(result.issue).toBe('');
+      expect(result.passed,JSON.stringify(result.checks)).toBe(true);
+    }finally{await context.close()}
+  }
 });

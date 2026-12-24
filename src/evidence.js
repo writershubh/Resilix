@@ -9,7 +9,7 @@ const server=createServer().listen(0,'127.0.0.1',async()=>{
   for(const mode of [true,false]){
    const dir='evidence/'+(mode?'original':'repaired');
    const r=await runScenario(base,faults.find(f=>f.id==='price-null'),mode,dir);
-   delete r.test;results.push(r);
+   delete r.test;delete r.baseline.image;delete r.injected.image;results.push(r);
   }
   fs.writeFileSync('evidence/results.json',JSON.stringify({date:new Date().toISOString(),results},null,2));
   console.log(results.map(r=>r.mode+': '+r.status).join('\n'));

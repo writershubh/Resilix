@@ -20,10 +20,10 @@ async function load() {
   const price=document.createElement('p');price.dataset.testid='price';
   price.textContent=fragile?(typeof p.price==='string'?'₹0.00':'₹'+p.price.toFixed(2)):Number.isFinite(p.price)?'₹'+p.price.toFixed(2):'Price unavailable';
   const buy=document.createElement('button');buy.textContent='Add to cart';buy.disabled=!Number.isFinite(p.price)||!(p.stock>0);
-  card.append(title,price,buy);catalog.append(card);
+  const info=document.createElement('p');
+  info.textContent=(p.images?.length?'Image available':'Image unavailable')+' · '+(Number.isFinite(p.rating?.average)?p.rating.average+' stars':'Rating unavailable');
+  if(!Number.isInteger(p.id))buy.disabled=true;
+  card.append(title,price,info,buy);catalog.append(card);
  }
- // Deliberate demo defect in fragile mode: an invalid price is silently shown as zero.
- if(fragile && products[0] && typeof products[0].price==='string')
-  catalog.querySelector('[data-testid="price"]').textContent='₹0.00';
 }
 load();

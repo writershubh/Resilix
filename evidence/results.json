@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-24T09:50:57.665Z",
+  "date": "2026-12-24T10:25:57.062Z",
   "results": [
     {
       "fault": {
@@ -7,9 +7,11 @@
         "label": "price is null",
         "family": "Data",
         "field": "price",
-        "kind": "null"
+        "kind": "null",
+        "journey": "catalog",
+        "endpoint": "/api/products"
       },
-      "status": "failed",
+      "mode": "fragile",
       "baseline": {
         "checks": [
           {
@@ -21,14 +23,30 @@
             "pass": true
           },
           {
+            "name": "Purchase available",
+            "pass": true
+          },
+          {
+            "name": "Fixture price visible",
+            "pass": true
+          },
+          {
             "name": "No uncaught errors",
             "pass": true
           }
         ],
         "errors": [],
+        "observed": 1,
         "intercepted": 0,
-        "contract": null,
-        "text": "Wireless Headphones\n\n₹1499.00\n\nAdd to cart\nMechanical Keyboard\n\n₹2499.00\n\nAdd to cart\nPortable Speaker\n\n₹1899.00\n\nAdd to cart",
+        "contract": {
+          "valid": true,
+          "errors": []
+        },
+        "issue": "",
+        "arrival": [],
+        "endpoints": [
+          "GET /api/products"
+        ],
         "passed": true
       },
       "injected": {
@@ -42,7 +60,7 @@
             "pass": true
           },
           {
-            "name": "Price fallback visible",
+            "name": "Field fallback visible",
             "pass": false
           },
           {
@@ -57,26 +75,28 @@
         "errors": [
           "Cannot read properties of null (reading 'toFixed')"
         ],
+        "observed": 1,
         "intercepted": 1,
         "contract": {
           "valid": false,
           "errors": [
             {
-              "instancePath": "/0/price",
-              "schemaPath": "#/items/properties/price/type",
-              "keyword": "type",
-              "params": {
-                "type": "number"
-              },
-              "message": "must be number"
+              "path": "/0/price",
+              "rule": "type"
             }
           ]
         },
-        "text": "",
+        "issue": "",
+        "arrival": [],
+        "endpoints": [
+          "GET /api/products"
+        ],
         "passed": false
       },
-      "mode": "fragile",
-      "explanation": "The injected response caused one or more visible checks to fail. Review the failed checks and browser errors before changing the component."
+      "status": "failed",
+      "severity": "critical",
+      "explanation": "Catalog cards visible · Field fallback visible · Purchase disabled · No uncaught errors",
+      "silent": false
     },
     {
       "fault": {
@@ -84,9 +104,11 @@
         "label": "price is null",
         "family": "Data",
         "field": "price",
-        "kind": "null"
+        "kind": "null",
+        "journey": "catalog",
+        "endpoint": "/api/products"
       },
-      "status": "passed",
+      "mode": "robust",
       "baseline": {
         "checks": [
           {
@@ -98,14 +120,30 @@
             "pass": true
           },
           {
+            "name": "Purchase available",
+            "pass": true
+          },
+          {
+            "name": "Fixture price visible",
+            "pass": true
+          },
+          {
             "name": "No uncaught errors",
             "pass": true
           }
         ],
         "errors": [],
+        "observed": 1,
         "intercepted": 0,
-        "contract": null,
-        "text": "Wireless Headphones\n\n₹1499.00\n\nAdd to cart\nMechanical Keyboard\n\n₹2499.00\n\nAdd to cart\nPortable Speaker\n\n₹1899.00\n\nAdd to cart",
+        "contract": {
+          "valid": true,
+          "errors": []
+        },
+        "issue": "",
+        "arrival": [],
+        "endpoints": [
+          "GET /api/products"
+        ],
         "passed": true
       },
       "injected": {
@@ -119,7 +157,7 @@
             "pass": true
           },
           {
-            "name": "Price fallback visible",
+            "name": "Field fallback visible",
             "pass": true
           },
           {
@@ -132,26 +170,28 @@
           }
         ],
         "errors": [],
+        "observed": 1,
         "intercepted": 1,
         "contract": {
           "valid": false,
           "errors": [
             {
-              "instancePath": "/0/price",
-              "schemaPath": "#/items/properties/price/type",
-              "keyword": "type",
-              "params": {
-                "type": "number"
-              },
-              "message": "must be number"
+              "path": "/0/price",
+              "rule": "type"
             }
           ]
         },
-        "text": "Wireless Headphones\n\nPrice unavailable\n\nAdd to cart\nMechanical Keyboard\n\n₹2499.00\n\nAdd to cart\nPortable Speaker\n\n₹1899.00\n\nAdd to cart",
+        "issue": "",
+        "arrival": [],
+        "endpoints": [
+          "GET /api/products"
+        ],
         "passed": true
       },
-      "mode": "robust",
-      "explanation": "The catalog satisfied the configured checks under this fault."
+      "status": "passed",
+      "severity": "none",
+      "explanation": "All configured checks passed.",
+      "silent": false
     }
   ]
 }
