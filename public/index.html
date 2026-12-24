@@ -20,7 +20,9 @@
               /></svg
             >Resilix</strong
           ></a
-        ><span>Browser testing</span><a id="aboutLink" href="#about">About</a>
+        ><span>Browser testing</span
+        ><a href="#sync" id="syncLink">ContractSync</a
+        ><a id="aboutLink" href="#about">About</a>
         <a href="/products" target="_blank" rel="noopener">Demo store ↗</a>
         <div class="theme-picker">
           <button
@@ -360,6 +362,82 @@
         </section>
       </section>
     </main>
+    <main id="sync" hidden>
+      <a href="#lab">← Resilience lab</a>
+      <h1>ContractSync</h1>
+      <p>
+        Keep the storefront working when an API field changes. Try a rename,
+        then change the currency to see when checkout must pause.
+      </p>
+      <div class="syncGrid">
+        <section class="card">
+          <strong class="syncLabel" id="syncSource">Provider</strong>
+          <h2>Test a change</h2>
+          <label id="syncChoice"
+            >Provider revision
+            <select id="revision">
+              <option value="renamed">Rename price and title</option>
+              <option value="additive">Add a badge</option>
+              <option value="ambiguous">Replace price with amount</option>
+              <option value="currency">Switch INR to USD</option>
+              <option value="missing">Omit a required value</option>
+              <option value="original">Restore original</option>
+            </select>
+          </label>
+          <p id="syncNote">
+            This changes the shared demo store. Restore the original before
+            returning to the lab.
+          </p>
+          <div class="actions">
+            <button id="applySync" disabled>Publish revision</button
+            ><button id="rollback" disabled>Roll back</button>
+          </div>
+          <p>
+            <a href="/products" target="_blank" rel="noopener"
+              >Watch the store in another tab ↗</a
+            >
+          </p>
+        </section>
+        <section class="card">
+          <strong class="syncLabel" id="activeRevision"></strong>
+          <h2 role="status" id="syncStatus">Connecting…</h2>
+          <p id="syncMessage"></p>
+          <div id="bindings"></div>
+          <p id="syncDiff"></p>
+          <button hidden id="advise">Suggest a mapping</button>
+          <p id="advice" role="status"></p>
+        </section>
+      </div>
+      <section class="card" id="syncProof" hidden>
+        <h2>Browser comparison</h2>
+        <div class="syncGrid">
+          <figure>
+            Raw response<img id="rawView" alt="Storefront before mapping" />
+          </figure>
+          <figure>
+            Verified adapter<img
+              id="mappedView"
+              alt="Storefront with verified fields"
+            />
+          </figure>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Revision history</h2>
+        <div id="syncHistory"></div>
+      </section>
+      <details class="card">
+        <summary>How automatic updates work</summary>
+        <p>
+          Configure RESILIX_PROVIDER_FILE or RESILIX_PROVIDER_URL at startup to
+          watch a trusted test feed every three seconds. The adapter projects
+          declared fields onto the catalog schema. Chromium checks prices,
+          titles, buttons and the first purchasable item before the store
+          updates. Resolve blocked changes at the provider. Other websites need
+          to integrate the adapter endpoint.
+        </p>
+      </details>
+    </main>
     <main id="about" hidden>
       <div class="row">
         <small>RESILIX / PRODUCT GUIDE</small
@@ -457,6 +535,12 @@
           for the demo and validate response data. <b>ChaosUI</b> changes data,
           injects HTTP and network errors, delays responses or reverses search
           response order. The target backend stays unchanged.
+        </p>
+        <p>
+          <a href="#sync">ContractSync</a> watches a configured catalog feed. A
+          declared field rename keeps the same storefront bindings after data
+          validation and a Chromium replay. Conflicting units pause the demo
+          store until the provider corrects them.
         </p>
       </section>
       <section class="card guide">
@@ -693,6 +777,7 @@
       </div>
     </dialog>
     <script src="/app.js"></script>
+    <script src="/sync.js"></script>
     <script src="/help.js"></script>
   </body>
 </html>

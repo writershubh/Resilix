@@ -671,12 +671,19 @@ applyTheme();
 
 function routePage() {
   const guide = location.hash === "#about";
-  $("lab").hidden = guide;
+  const syncing = location.hash === "#sync";
+  $("lab").hidden = guide || syncing;
+  $("sync").hidden = !syncing;
+  window.dispatchEvent(new Event("syncNavigation"));
   $("about").hidden = !guide;
   $("aboutLink").textContent = guide ? "Lab" : "About";
   $("aboutLink").href = guide ? "#lab" : "#about";
-  document.title = guide ? "About Resilix" : "Resilix · Browser testing";
-  if (guide) $("demoVideo").pause();
+  document.title = syncing
+    ? "ContractSync · Resilix"
+    : guide
+      ? "About Resilix"
+      : "Resilix · Browser testing";
+  if (guide || syncing) $("demoVideo").pause();
   if (location.hash === "#walkthrough") $("walkthrough").scrollIntoView();
   else window.scrollTo(0, 0);
 }

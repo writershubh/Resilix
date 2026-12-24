@@ -70,7 +70,7 @@
       "field mapping",
       "update my ui"
     ],
-    "answer": "Resilix checks responses against the supplied contract. It does not rewrite your frontend or monitor a live specification. If price becomes unitPrice, the frontend still needs an updated field mapping. Refresh the contract and replay the affected tests."
+    "answer": "ContractSync watches a configured catalog feed and adapts declared compatible changes after Chromium checks. Try ContractSync → Rename price and title. Unclear mappings or changed units pause the store. Other frontends must integrate the adapter endpoint."
   },
   {
     "id": "save",

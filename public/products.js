@@ -1,6 +1,15 @@
 const catalog = document.querySelector("#catalog");
 const fragile = new URLSearchParams(location.search).get("mode") === "fragile";
+let generation = 0;
+function suspend(message) {
+  generation++;
+  catalog.textContent = message;
+  openCart(false);
+  cart.disabled = true;
+  document.querySelector("#notice").textContent = "";
+}
 async function load() {
+  const request = ++generation;
   catalog.textContent = "Loading…";
   let products;
   try {
@@ -9,6 +18,7 @@ async function load() {
     products = await response.json();
     if (!Array.isArray(products)) throw Error("Invalid catalog");
   } catch {
+    if (request !== generation) return;
     if (fragile) {
       catalog.textContent = "";
       return;
@@ -18,6 +28,8 @@ async function load() {
     document.querySelector("#retry").onclick = load;
     return;
   }
+  if (request !== generation) return;
+  cart.disabled = false;
   catalog.replaceChildren();
   renderCart(products);
   for (const p of products) {
@@ -69,7 +81,10 @@ cart.onclick = () => openCart(basket.hidden);
 function change(product, delta, added = false) {
   const qty = Math.max(
     0,
-    Math.min(product.stock, (quantities[product.id] || 0) + delta),
+    Math.min(
+      product.stock,
+      Math.min(quantities[product.id] || 0, product.stock) + delta,
+    ),
   );
   quantities[product.id] = qty;
   try {
@@ -88,21 +103,21 @@ function renderCart(products) {
   let count = 0,
     total = 0;
   for (const p of products) {
-    const qty = quantities[p.id];
+    const qty = Math.min(quantities[p.id] ?? 0, p.stock);
     if (!Number.isInteger(qty) || qty <= 0 || !Number.isFinite(p.price))
       continue;
     count += qty;
     total += p.price * qty;
     const row = document.createElement("div");
     row.className = "line";
-    for (const text of [
+    for (const [index, text] of [
       p.title,
       "−",
       qty,
       "+",
       "₹" + (qty * p.price).toFixed(2),
-    ]) {
-      const isButton = text === "−" || text === "+";
+    ].entries()) {
+      const isButton = index === 1 || index === 3;
       const el = document.createElement(isButton ? "button" : "span");
       el.textContent = text;
       if (isButton) {
@@ -122,4 +137,15 @@ function renderCart(products) {
     ? "Total ₹" + total.toFixed(2)
     : "Your cart is empty";
 }
-load();
+if (location.search) load();
+else {
+  const events = new EventSource("/api/sync/events");
+  events.onmessage = (e) => {
+    const { status } = JSON.parse(e.data);
+    if (status === "review")
+      suspend("Catalog paused · Contract change requires review.");
+    else if (status === "checking") suspend("Verifying catalog update…");
+    else load();
+  };
+  events.onerror = () => suspend("Reconnecting to the catalog…");
+}

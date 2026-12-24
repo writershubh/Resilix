@@ -28,8 +28,9 @@ const products = [
     rating: { average: 4.4, count: 61 },
   },
 ];
-function createServer() {
-  return http.createServer(async (req, res) => {
+function createServer(options = {}) {
+  const sync = require("./sync/service").createSync(products, options);
+  const server = http.createServer(async (req, res) => {
     let url;
     try {
       url = new URL(req.url, "http://localhost");
@@ -53,6 +54,41 @@ function createServer() {
         req.headers["sec-fetch-site"] === "cross-site")
     )
       return send(403, "text/plain", "Origin mismatch");
+    const json = (status, value) =>
+      send(status, "application/json", JSON.stringify(value));
+    if (url.pathname === "/api/sync") return json(200, sync.report());
+    if (url.pathname === "/api/sync/events") return sync.subscribe(res);
+    if (url.pathname === "/api/sync/provider")
+      return sync.raw()
+        ? json(200, sync.raw())
+        : json(404, { error: "External snapshots are private" });
+    if (url.pathname === "/api/sync/advice" && req.method === "POST") {
+      const current = sync.report();
+      if (
+        current.source !== "demo" ||
+        current.revision !== "ambiguous" ||
+        current.status !== "review"
+      )
+        return json(409, { error: "Select the ambiguous demo first." });
+      return json(200, await require("./sync/advice").advise());
+    }
+    if (url.pathname === "/api/sync/apply" && req.method === "POST") {
+      if (!req.headers["content-type"]?.startsWith("application/json"))
+        return json(415, { error: "Use JSON" });
+      let body = "";
+      try {
+        for await (const chunk of req) {
+          body += chunk;
+          if (body.length > 512) return json(413, { error: "Too large" });
+        }
+        const { revision } = JSON.parse(body);
+        if (typeof revision !== "string")
+          return json(400, { error: "Select a revision" });
+        return json(200, await sync.refresh(revision));
+      } catch (e) {
+        return json(409, { error: e.message });
+      }
+    }
     if (url.pathname === "/api/help" && req.method === "POST") {
       let body = "";
       for await (const chunk of req) {
@@ -91,7 +127,11 @@ function createServer() {
     if (url.pathname === "/api/checkout")
       return send(200, "application/json", '{"ok":true}');
     if (url.pathname === "/api/products")
-      return send(200, "application/json", JSON.stringify(products));
+      return sync.available()
+        ? json(200, sync.catalog())
+        : json(503, {
+            error: "ContractSync is checking this catalog or requires review",
+          });
     if (url.pathname === "/api/faults")
       return send(200, "application/json", JSON.stringify(faults));
     if (url.pathname === "/api/explain" && req.method === "POST") {
@@ -252,6 +292,7 @@ function createServer() {
       "/products": "products.html",
       "/style.css": "style.css",
       "/app.js": "app.js",
+      "/sync.js": "sync.js",
       "/help.js": "help.js",
       "/help.json": "help.json",
       "/products.js": "products.js",
@@ -267,6 +308,8 @@ function createServer() {
           : "text/html";
     send(200, type, fs.readFileSync(path.join(__dirname, "../public", file)));
   });
+  sync.attach(server);
+  return server;
 }
 if (require.main === module)
   createServer().listen(

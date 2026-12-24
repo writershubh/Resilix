@@ -1,0 +1,90 @@
+{
+  "projection": {
+    "iterations": 1000,
+    "products": 3,
+    "medianMs": 0.017917000000011285,
+    "p95Ms": 0.06354200000009769
+  },
+  "providers": [
+    {
+      "source": "file",
+      "revision": "renamed",
+      "mapping": [
+        {
+          "from": "id",
+          "to": "id"
+        },
+        {
+          "from": "displayName",
+          "to": "title"
+        },
+        {
+          "from": "unitPrice",
+          "to": "price"
+        },
+        {
+          "from": "stock",
+          "to": "stock"
+        },
+        {
+          "from": "images",
+          "to": "images"
+        },
+        {
+          "from": "rating",
+          "to": "rating"
+        }
+      ],
+      "verifiedInMs": 432,
+      "browserChecks": {
+        "cards": 3,
+        "cart": "passed",
+        "images": {}
+      },
+      "blocked": [
+        "price requires unit INR."
+      ],
+      "recovered": true
+    },
+    {
+      "source": "http",
+      "revision": "renamed",
+      "mapping": [
+        {
+          "from": "id",
+          "to": "id"
+        },
+        {
+          "from": "displayName",
+          "to": "title"
+        },
+        {
+          "from": "unitPrice",
+          "to": "price"
+        },
+        {
+          "from": "stock",
+          "to": "stock"
+        },
+        {
+          "from": "images",
+          "to": "images"
+        },
+        {
+          "from": "rating",
+          "to": "rating"
+        }
+      ],
+      "verifiedInMs": 262,
+      "browserChecks": {
+        "cards": 3,
+        "cart": "passed",
+        "images": {}
+      },
+      "blocked": [
+        "price requires unit INR."
+      ],
+      "recovered": true
+    }
+  ]
+}

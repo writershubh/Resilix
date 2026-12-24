@@ -1406,3 +1406,92 @@ footer div {
     padding: 6px 12px;
   }
 }
+
+#sync a {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 650;
+}
+#sync h1 {
+  margin: 12px 0 0;
+  font-size: clamp(30px, 4vw, 46px);
+  letter-spacing: -0.04em;
+}
+#sync p {
+  color: var(--muted);
+  max-width: 75ch;
+}
+#sync .card {
+  margin-top: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.syncGrid {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 18px;
+}
+.syncLabel {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 12px;
+}
+#sync h2 {
+  margin: 10px 0;
+}
+#bindings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#bindings code,
+#syncHistory div {
+  padding: 9px 12px;
+  background: var(--wash);
+  border-radius: 8px;
+  margin-top: 4px;
+}
+#syncProof .syncGrid {
+  grid-template-columns: 1fr 1fr;
+}
+#sync figure {
+  margin: 0;
+  font-weight: 600;
+}
+#sync img {
+  width: 100%;
+  display: block;
+  border: 1px solid var(--line);
+  margin-top: 8px;
+  border-radius: 10px;
+}
+#sync .actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 780px) {
+  .syncGrid,
+  #syncProof .syncGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  nav span {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  nav a[href="/products"] {
+    display: none;
+  }
+  nav strong {
+    font-size: 18px;
+  }
+  nav a + a {
+    margin-left: 0;
+  }
+}
+@media (max-width: 360px) {
+  nav strong svg {
+    display: none;
+  }
+}
