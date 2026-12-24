@@ -25,3 +25,12 @@ Capability used was Codex for source editing and command execution. The original
 ## Publication review
 
 Codex (gpt-6.3-astra) checked the source, reran 18 contract tests and verified the public repository and hosted workflow. The review identified a test gap in [the browser runner](src/runner.js). Counting three cards can pass when CSS hides them. A follow-up test should hide a card and require the visible-card check to fail. The hosted run also reported a runtime deprecation warning for the checkout and setup-node actions.
+
+## 0.2 development journal · 2026-12-24
+
+The request was to implement the recommended improvements and publish the evidence. Codex used gpt-6.3-astra for this iteration. The session does not expose a selectable effort setting to the agent. No effort levels or model switches are inferred. The optional explanation model in the app is a separate runtime dependency.
+
+| Stage | Codex activity and reason | Verifiable output |
+| --- | --- | --- |
+| Understand | Read the runner and fixture to identify how a 200 can hide an incorrect price. Compare established testing tools through their documentation. | [Problem, alternatives and interview protocol](docs/design.md) |
+| Plan | Map trust boundaries and decide which results can count toward a score before implementing the browser loop. | [Execution design](docs/design.md#execution-boundary) |
