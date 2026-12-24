@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1,
+    "title": "Wireless Headphones",
+    "price": 1499,
+    "stock": 8,
+    "images": [
+      "headphones"
+    ],
+    "rating": {
+      "average": 4.6,
+      "count": 128
+    }
+  },
+  {
+    "id": 2,
+    "title": "Mechanical Keyboard",
+    "price": 2499,
+    "stock": 12,
+    "images": [
+      "keyboard"
+    ],
+    "rating": {
+      "average": 4.8,
+      "count": 84
+    }
+  },
+  {
+    "id": 3,
+    "title": "Portable Speaker",
+    "price": 1899,
+    "stock": 5,
+    "images": [
+      "speaker"
+    ],
+    "rating": {
+      "average": 4.4,
+      "count": 61
+    }
+  }
+]

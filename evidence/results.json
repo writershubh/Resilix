@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-24T09:50:57.665Z",
+  "results": [
+    {
+      "fault": {
+        "id": "price-null",
+        "label": "price is null",
+        "family": "Data",
+        "field": "price",
+        "kind": "null"
+      },
+      "status": "failed",
+      "baseline": {
+        "checks": [
+          {
+            "name": "Catalog cards visible",
+            "pass": true
+          },
+          {
+            "name": "No invalid output",
+            "pass": true
+          },
+          {
+            "name": "No uncaught errors",
+            "pass": true
+          }
+        ],
+        "errors": [],
+        "intercepted": 0,
+        "contract": null,
+        "text": "Wireless Headphones\n\n₹1499.00\n\nAdd to cart\nMechanical Keyboard\n\n₹2499.00\n\nAdd to cart\nPortable Speaker\n\n₹1899.00\n\nAdd to cart",
+        "passed": true
+      },
+      "injected": {
+        "checks": [
+          {
+            "name": "Catalog cards visible",
+            "pass": false
+          },
+          {
+            "name": "No invalid output",
+            "pass": true
+          },
+          {
+            "name": "Price fallback visible",
+            "pass": false
+          },
+          {
+            "name": "Purchase disabled",
+            "pass": false
+          },
+          {
+            "name": "No uncaught errors",
+            "pass": false
+          }
+        ],
+        "errors": [
+          "Cannot read properties of null (reading 'toFixed')"
+        ],
+        "intercepted": 1,
+        "contract": {
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/0/price",
+              "schemaPath": "#/items/properties/price/type",
+              "keyword": "type",
+              "params": {
+                "type": "number"
+              },
+              "message": "must be number"
+            }
+          ]
+        },
+        "text": "",
+        "passed": false
+      },
+      "mode": "fragile",
+      "explanation": "The injected response caused one or more visible checks to fail. Review the failed checks and browser errors before changing the component."
+    },
+    {
+      "fault": {
+        "id": "price-null",
+        "label": "price is null",
+        "family": "Data",
+        "field": "price",
+        "kind": "null"
+      },
+      "status": "passed",
+      "baseline": {
+        "checks": [
+          {
+            "name": "Catalog cards visible",
+            "pass": true
+          },
+          {
+            "name": "No invalid output",
+            "pass": true
+          },
+          {
+            "name": "No uncaught errors",
+            "pass": true
+          }
+        ],
+        "errors": [],
+        "intercepted": 0,
+        "contract": null,
+        "text": "Wireless Headphones\n\n₹1499.00\n\nAdd to cart\nMechanical Keyboard\n\n₹2499.00\n\nAdd to cart\nPortable Speaker\n\n₹1899.00\n\nAdd to cart",
+        "passed": true
+      },
+      "injected": {
+        "checks": [
+          {
+            "name": "Catalog cards visible",
+            "pass": true
+          },
+          {
+            "name": "No invalid output",
+            "pass": true
+          },
+          {
+            "name": "Price fallback visible",
+            "pass": true
+          },
+          {
+            "name": "Purchase disabled",
+            "pass": true
+          },
+          {
+            "name": "No uncaught errors",
+            "pass": true
+          }
+        ],
+        "errors": [],
+        "intercepted": 1,
+        "contract": {
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/0/price",
+              "schemaPath": "#/items/properties/price/type",
+              "keyword": "type",
+              "params": {
+                "type": "number"
+              },
+              "message": "must be number"
+            }
+          ]
+        },
+        "text": "Wireless Headphones\n\nPrice unavailable\n\nAdd to cart\nMechanical Keyboard\n\n₹2499.00\n\nAdd to cart\nPortable Speaker\n\n₹1899.00\n\nAdd to cart",
+        "passed": true
+      },
+      "mode": "robust",
+      "explanation": "The catalog satisfied the configured checks under this fault."
+    }
+  ]
+}
