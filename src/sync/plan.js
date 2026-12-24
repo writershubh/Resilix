@@ -112,7 +112,33 @@ function prepare(snapshot) {
     !/^[a-zA-Z0-9._-]{1,48}$/.test(snapshot.revision)
   )
     throw Error("Invalid revision label.");
-  const plan = compare(snapshot.schema);
+  // Normalize only the approved nested rating alias. Never infer other paths.
+  let incoming = snapshot.schema;
+  const rating = incoming?.items?.properties?.rating;
+  const nested = rating?.properties?.mean?.["x-resilix-from"] === "average";
+  if (nested) {
+    if (
+      Object.hasOwn(rating.properties, "average") ||
+      !Array.isArray(rating.required) ||
+      !rating.required.includes("mean") ||
+      rating.required.includes("average")
+    )
+      throw Error("Conflicting rating alias.");
+    incoming = structuredClone(incoming);
+    const target = incoming.items.properties.rating;
+    target.properties.average = strip(target.properties.mean, [
+      "x-resilix-from",
+    ]);
+    delete target.properties.mean;
+    target.required = target.required.map((k) =>
+      k === "mean" ? "average" : k,
+    );
+  }
+  const plan = compare(incoming);
+  if (nested) {
+    plan.added.push("rating.mean");
+    plan.removed.push("rating.average");
+  }
   if (plan.reasons.length) return { plan };
   const rows = snapshot.data;
   if (!Array.isArray(rows) || !rows.length || rows.length > 100)
@@ -127,9 +153,22 @@ function prepare(snapshot) {
     for (const k of plan.removed)
       if (Object.hasOwn(item, k))
         throw Error("Conflicting old value at row " + index);
-    return Object.fromEntries(
+    const row = Object.fromEntries(
       plan.mappings.map(({ from, to }) => [to, item[from]]),
     );
+    if (nested && row.rating && Object.hasOwn(row.rating, "average"))
+      throw Error("Conflicting rating data.");
+    if (
+      row.rating &&
+      typeof row.rating === "object" &&
+      !Array.isArray(row.rating)
+    ) {
+      row.rating = {
+        average: row.rating[nested ? "mean" : "average"],
+        count: row.rating.count,
+      };
+    }
+    return row;
   });
   if (!inspect(data).valid)
     throw Error("Projected data violates the storefront contract.");

@@ -152,3 +152,13 @@ test("a broken provider pauses reads until a valid snapshot returns", async (t) 
   await sync.refresh("retry");
   assert.equal(calls, 2);
 });
+test("consumer drops extra nested keys and blocks competing rating aliases", () => {
+  const input = candidate();
+  input.data[0].rating.internal = "synthetic";
+  assert.deepEqual(prepare(input).data, products);
+  input.schema.items.properties.rating.properties.mean = {
+    type: "number",
+    "x-resilix-from": "average",
+  };
+  assert.throws(() => prepare(input), /Conflicting rating/);
+});

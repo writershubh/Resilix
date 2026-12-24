@@ -1,5 +1,7 @@
 # Resilix
 
+[Explore six recorded failures and watch the 55-second walkthrough](https://writershubh.github.io/Resilix/) · [Judge evidence index](docs/codex/README.md) · [Scale measurements](evidence/scale.json)
+
 [![Browser and container checks](https://github.com/writershubh/Resilix/actions/workflows/test.yml/badge.svg)](https://github.com/writershubh/Resilix/actions/workflows/test.yml) · [Releases](https://github.com/writershubh/Resilix/releases) · [Codex evidence pack](EVIDENCE.md) · [Design](docs/design.md)
 
 What happens if a product API returns HTTP 200 with a null price? Resilix changes one response inside Chromium, compares the screen against a working baseline, then exports the check as a Playwright test.
@@ -45,6 +47,10 @@ Open [ContractSync](http://127.0.0.1:3000/#sync) and open the store in another t
 
 ![Field mappings and raw versus adapted store](evidence/contractsync.png)
 
+## Second application
+
+With the default server running, use `npm run inventory` in another terminal and open [Stockroom](http://127.0.0.1:3101). It consumes the verified endpoint on a separate origin. Compare stock value and ratings while changing provider revisions. [Integration instructions](docs/guide.md#stockroom-and-nested-ratings).
+
 ## Judge walkthrough
 
 1. In **Product catalog**, select **price is null** and **Original**. Run the scenario. The baseline renders three cards. The replay records a toFixed error and a failed purchase check.
@@ -76,6 +82,8 @@ See [the application and API guide](docs/guide.md) for setup, schema examples, s
 | --- | --- |
 | `npm test` | Schema constraints, configuration and mocked explanation responses |
 | `npm run test:browser` | Browser checks, hidden card regression and second-origin fixture |
+| `npm run scale` | Repeated Chromium suite up to 1,000 cases plus cancellation |
+| `npm run coverage:app` | Loaded Node source modules across unit, browser, UI and benchmark runs |
 | `npm run lint` | Static checks for source, browser code, scripts and tests |
 | `npm run coverage` | ContractSync unit, provider, Chromium and accessibility checks with coverage gates |
 | `npm run verify:ai` | Optional live synthetic checks using an OpenAI key. Makes three API requests when configured and may incur charges. |

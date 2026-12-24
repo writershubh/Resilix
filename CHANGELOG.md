@@ -1,5 +1,10 @@
 # Release history
 
+## 0.6.0 · Two consumers
+
+- Added a separate inventory dashboard, nested rating adapter and regression checks for both consumers.
+- Added the public recorded demo, local feedback export, server coverage report and suite scale measurements.
+
 ## 0.5.0 · ContractSync
 
 - Watch synthetic catalog snapshots from a file or HTTP endpoint. Verify compatible field changes against the real storefront in Chromium.

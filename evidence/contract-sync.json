@@ -2,11 +2,12 @@
   "projection": {
     "iterations": 1000,
     "products": 3,
-    "medianMs": 0.017917000000011285,
-    "p95Ms": 0.06354200000009769
+    "medianMs": 0.018792000000019016,
+    "p95Ms": 0.09891699999997172
   },
   "providers": [
     {
+      "stockroom": "value, nested rating, pause and recovery passed",
       "source": "file",
       "revision": "renamed",
       "mapping": [
@@ -35,7 +36,7 @@
           "to": "rating"
         }
       ],
-      "verifiedInMs": 432,
+      "verifiedInMs": 303,
       "browserChecks": {
         "cards": 3,
         "cart": "passed",
@@ -47,6 +48,7 @@
       "recovered": true
     },
     {
+      "stockroom": "value, nested rating, pause and recovery passed",
       "source": "http",
       "revision": "renamed",
       "mapping": [
@@ -75,7 +77,7 @@
           "to": "rating"
         }
       ],
-      "verifiedInMs": 262,
+      "verifiedInMs": 476,
       "browserChecks": {
         "cards": 3,
         "cart": "passed",

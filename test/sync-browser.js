@@ -52,9 +52,15 @@ async function main() {
         interval: 140,
       });
       const base = await listen(app);
+      const stock = require("../scripts/inventory").inventory(base);
+      const inventoryUrl = await listen(stock);
+      const dashboard = await browser.newPage();
+      dashboard.setDefaultTimeout(12000);
       const page = await browser.newPage();
       page.setDefaultTimeout(12000);
       try {
+        await dashboard.goto(inventoryUrl);
+        await dashboard.getByText("11992.00").waitFor();
         await page.goto(base + "/products");
         const card = page.locator("article").first();
         await card.waitFor();
@@ -62,7 +68,25 @@ async function main() {
         const value = fixture("renamed", products);
         value.data[0].unitPrice = 1549;
         value.data[0].displayName = "Updated Headphones";
+        const rating = value.schema.items.properties.rating;
+        rating.properties.mean = {
+          ...rating.properties.average,
+          "x-resilix-from": "average",
+        };
+        delete rating.properties.average;
+        rating.required = rating.required.map((k) =>
+          k === "average" ? "mean" : k,
+        );
+        for (const row of value.data) {
+          row.rating.mean = 4.9;
+          delete row.rating.average;
+        }
         await write(value);
+        await dashboard.getByText("12392.00").waitFor();
+        assert.equal(
+          await dashboard.getByText("4.9", { exact: true }).count(),
+          3,
+        );
         await page.getByText("Updated Headphones").waitFor();
         assert.equal(await card.getByTestId("price").innerText(), "₹1549.00");
         await card.getByRole("button").click();
@@ -79,6 +103,7 @@ async function main() {
         assert.equal((await status()).sequence, verified.sequence);
         await write(fixture("currency", products));
         await page.getByText(/Catalog paused/).waitFor();
+        await dashboard.getByText("Inventory paused").waitFor();
         assert.equal((await fetch(base + "/api/products")).status, 503);
         const rejected = await status();
         assert.equal(rejected.active, "renamed");
@@ -89,7 +114,9 @@ async function main() {
           .getByRole("heading", { name: "Wireless Headphones" })
           .waitFor();
         assert.equal((await status()).active, "original");
+        await dashboard.getByText("11992.00").waitFor();
         rows.push({
+          stockroom: "value, nested rating, pause and recovery passed",
           source,
           revision: verified.active,
           mapping: verified.plan.mappings,
@@ -103,6 +130,8 @@ async function main() {
           "detected, adapted, blocked unsafe revision and recovered",
         );
       } finally {
+        await dashboard.close();
+        stock.close();
         await page.close();
         app.close();
         upstream.close();

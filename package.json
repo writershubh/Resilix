@@ -1,6 +1,6 @@
 {
   "name": "resilix",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Frontend resilience testing console",
   "main": "src/server.js",
   "scripts": {
@@ -16,7 +16,10 @@
     "test:quality": "node test/quality.js",
     "lint": "eslint src public test scripts",
     "coverage": "node --experimental-test-coverage --test --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-include=src/sync/*.js test/sync.test.js test/sync-browser.js test/quality.js",
-    "verify:ai": "node scripts/verify-ai.js"
+    "verify:ai": "node scripts/verify-ai.js",
+    "inventory": "node scripts/inventory.js",
+    "scale": "node test/scale.js",
+    "coverage:app": "node --experimental-test-coverage --test --test-coverage-include=src/**/*.js --test-concurrency=1 test/*.test.js test/sync-browser.js test/quality.js test/ui-smoke.js test/benchmark.js"
   },
   "keywords": [],
   "author": "",
