@@ -27,12 +27,18 @@ docker run --rm -p 127.0.0.1:3000:3000 resilix
 
 The app is a local development tool. Keep it on loopback. Do not expose its unauthenticated browser runner to the internet.
 
+## First visit
+
+Open [About](http://127.0.0.1:3000/#about) from the dashboard for the product walkthrough, system design and technology guide. You can switch back without losing the current run.
+
+Choose **Save run** to keep the full report in this browser, then reopen it under **Saved runs**. **Close run** asks what to do with an unsaved scan. JSON downloads remain independent of browser history.
+
 ## Judge walkthrough
 
 1. In **Product catalog**, select **price is null** and **Original**. Run the scenario. The baseline renders three cards. The replay records a toFixed error and a failed purchase check.
 2. Switch to **Repaired** and rerun. The contract still fails validation. The browser passes because the price fallback is visible and the purchase action is disabled.
 3. Try **Checkout → Rapid double submit** with both versions. The original sends two requests while still showing a successful order. The repaired version sends one. All orders use synthetic local data.
-4. Select **Run all scenarios** for the entire built-in matrix. Filter outcomes by clicking the bars. Inspect the screenshots and request evidence. Change runs using **Recent runs**.
+4. Select **Run all scenarios** for the entire built-in matrix. Filter outcomes by clicking the bars. Inspect the screenshots and request evidence. Scroll to **Scan insights** to compare outcomes by journey or fault family. Select a bar and a scenario to revisit its evidence.
 5. Use **JSON report** to download the current run. **Playwright test** exports the selected finding. Save the file in `exported/` and run `npm run test:export`. A spec pointing at the original defect is expected to fail. Change its demo URL from `mode=fragile` to `mode=robust` to check the repair. The spec needs Ajv and Playwright.
 
 ## What we measured

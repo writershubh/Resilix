@@ -73,3 +73,11 @@ The same session retained context across the runner, UI and workflow. The user a
 The running process returned 19 legacy fault definitions without journey names. The dashboard expected a newer response shape. Codex inspected the actual local response, updated version handling and restarted the workspace server. Screenshots from old runs cannot be reconstructed. New images can be enlarged, and missing images show a recovery message.
 
 [Chromium smoke checks](test/ui-smoke.js) counted one suite POST, one products GET across 19 catalog faults, one cart GET, one synthetic checkout POST and two distinct search queries across 23 scenarios. The dashboard verified image decoding, zoom, theme persistence, footer visibility, all 19 catalog options, cart quantities, totals, removal and reload. See the [light](evidence/dashboard.png) and [dark](evidence/dashboard-dark.png) captures. The benchmark still detected the six original defects and passed the 23 repaired scenarios. No thousand-scenario benchmark was run.
+
+### 0.3.0 · First visit, explicit saving and scan analysis · 2026-12-24
+
+The user requested project orientation, control over saving and visual explanations of scan results. Codex used the original proposal and the implemented runner to distinguish current behavior from proposed features. The [About guide](evidence/about.png) includes a happy path, component overview, response-level example, technology choices and privacy limits.
+
+Codex replaced automatic history writes with explicit IndexedDB transactions. The browser checks cover cancellation, saving, discarding, switching to a previous run and reloading a saved report. An initial rapid cancel and reopen test timed out. Handling the form submission and Escape directly fixed the timing issue. The revised test passed locally, including navigation between About and a pending run.
+
+The [scan charts](evidence/scan-insights.png) use measured scenario, assertion and contract data. The original full suite showed 11 failed scenarios, including nine silent failures. The repaired suite passed 23/23. This comparison covers all built-in scenarios, a broader set than the six targeted defects in the benchmark. Chromium also verified chart grouping and navigation to individual evidence, mobile layout at 390 px, and one suite request. All 22 Node tests and three browser tests passed locally.

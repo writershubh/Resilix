@@ -1,4 +1,4 @@
-This patch batches the full suite into one request, reuses synthetic baseline responses, adds screenshot zoom and handles outdated fault data. It also introduces a working demo cart, a theme switch and footer links. Restart the existing server after upgrading and reload the dashboard.
+Start with About for the guided demo and two levels of system design. Scroll below a completed run for interactive outcome bars, assertion comparisons, contract validation and failure analysis. Save runs explicitly or choose whether to keep them when closing. Existing browser history stays available on the same origin.
 
 Test a catalog, cart, checkout or search journey under controlled API failures. Compare both browser screenshots, inspect failed assertions and download a Playwright regression test.
 

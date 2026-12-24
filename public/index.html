@@ -18,8 +18,8 @@
               stroke-width="4"
             /></svg
           >Resilix</strong
-        ><span>Browser testing</span
-        ><a href="/products" target="_blank" rel="noopener">Demo store ↗</a>
+        ><span>Browser testing</span><a id="aboutLink" href="#about">About</a>
+        <a href="/products" target="_blank" rel="noopener">Demo store ↗</a>
         <button id="theme" aria-label="Switch to dark mode">
           <svg
             width="20"
@@ -42,16 +42,22 @@
         </button>
       </nav>
     </header>
-    <main>
+    <main id="lab">
       <div class="row">
         <div>
           <small>WORKSPACE / CHROMIUM</small>
           <h1>Resilience lab</h1>
         </div>
         <div class="actions">
+          <button id="saveRun" hidden>Save run</button>
+          <button id="closeRun" hidden>Close run</button>
           <button id="report" disabled>↓ JSON report</button
           ><button id="suite" disabled>Run all scenarios</button>
         </div>
+      </div>
+      <div id="runInfo" hidden>
+        <span id="saveState" role="status"></span
+        ><button id="jump">View scan insights ↓</button>
       </div>
       <section class="metrics">
         <div class="card score">
@@ -67,7 +73,7 @@
           <div id="bars"></div>
         </div>
         <div class="card history">
-          <small>RECENT RUNS</small
+          <small>SAVED RUNS</small
           ><select id="history" aria-label="Previous runs">
             <option>No saved runs</option></select
           ><button id="clear">Clear local history</button>
@@ -98,7 +104,8 @@
             <div id="custom" hidden>
               <p>
                 Use a trusted, synthetic test app. External origins must be
-                allowed at startup. Screenshots and steps stay in local history.
+                allowed at startup. Saving a run includes screenshots and steps
+                in local history.
               </p>
               <label>Page URL<input id="url" value="/products" /></label>
               <label
@@ -182,7 +189,275 @@
           <p id="explanation"></p>
         </section>
       </div>
+      <section id="insights" hidden aria-labelledby="insightTitle">
+        <div class="row">
+          <div>
+            <small>RESULTS / CURRENT RUN</small>
+            <h2 id="insightTitle" tabindex="-1">Scan insights</h2>
+          </div>
+          <span id="scanLabel"></span>
+        </div>
+        <div class="visuals">
+          <article class="card">
+            <div class="row">
+              <h3>Scenario outcomes</h3>
+              <select id="group" aria-label="Group outcomes by">
+                <option value="journey">By journey</option>
+                <option value="family">By fault family</option>
+              </select>
+            </div>
+            <div class="key">
+              <span>Passed</span><span>Failed</span><span>Inconclusive</span>
+            </div>
+            <div id="outcomes"></div>
+            <p>Select a bar to inspect its scenarios.</p>
+          </article>
+          <article class="card">
+            <h3>Browser checks</h3>
+            <p>Share of individual assertions that passed</p>
+            <div id="comparison"></div>
+            <p id="checkNote"></p>
+          </article>
+          <article class="card">
+            <h3>Contract validation</h3>
+            <div id="contractChart"></div>
+            <p id="contractNote"></p>
+          </article>
+          <article class="card">
+            <h3>Failure analysis</h3>
+            <div id="breakdown"></div>
+            <p id="failureNote"></p>
+          </article>
+        </div>
+        <section class="card" id="inspection" hidden>
+          <div class="row">
+            <h3 id="groupTitle"></h3>
+            <button id="hideGroup">Hide details</button>
+          </div>
+          <div id="members"></div>
+        </section>
+      </section>
     </main>
+    <main id="about" hidden>
+      <div class="row">
+        <small>RESILIX / PRODUCT GUIDE</small
+        ><a href="#lab">← Back to the lab</a>
+      </div>
+      <section class="intro">
+        <div>
+          <h1>What if the API succeeds but checkout breaks?</h1>
+          <p>
+            A product request can return HTTP 200 and still contain a missing
+            price. A shopper might see a blank page, a free product or a
+            checkout button that should be disabled.
+          </p>
+          <p>
+            Resilix lets frontend developers and QA teams change one response
+            inside Chromium, see what a shopper would see and turn the finding
+            into a repeatable Playwright test.
+          </p>
+          <a class="cta" href="#lab">Open the resilience lab →</a>
+        </div>
+        <div class="example">
+          <small>EXAMPLE / GET /api/products</small
+          ><code
+            >{"title":"Wireless Headphones",<br />
+            "price":<b>null</b>}</code
+          >
+          <div>
+            <strong>Original</strong><span>Rendering stops at toFixed()</span>
+          </div>
+          <div>
+            <strong>Repaired</strong
+            ><span>“Price unavailable” · Purchase disabled</span>
+          </div>
+        </div>
+      </section>
+      <section class="card guide">
+        <small>01 / FIRST RUN</small>
+        <h2>Follow the happy path, then break it</h2>
+        <p>
+          Open
+          <a href="/products" target="_blank" rel="noopener">Demo store ↗</a>
+          and add Wireless Headphones to the cart. The catalog shows ₹1,499 and
+          two units total ₹2,998. The store is a sandbox. Each automated replay
+          uses its own browser context.
+        </p>
+        <ol class="steps">
+          <li>
+            <strong>Choose a failure</strong>In Product catalog, select “price
+            is null” and Original. Click Run scenario.
+          </li>
+          <li>
+            <strong>Compare the screens</strong>The baseline should show three
+            products. Inspect the replay error and the failed checks.
+          </li>
+          <li>
+            <strong>Verify the repair</strong>Save the run, choose Repaired and
+            run again. The price still violates the schema, but the fallback
+            protects the shopper.
+          </li>
+          <li>
+            <strong>Keep the evidence</strong>Inspect Scan insights, export a
+            JSON report or download the Playwright test to rerun after a change.
+          </li>
+        </ol>
+        <p>
+          Use <b>Run all scenarios</b> to cover catalog fallbacks, incorrect
+          cart totals, failed and duplicate orders, and older search results
+          arriving last. A silent failure is a wrong outcome without an uncaught
+          browser error.
+        </p>
+      </section>
+      <section class="card guide">
+        <small>02 / HIGH-LEVEL SYSTEM DESIGN</small>
+        <h2>Where the test runs</h2>
+        <div class="pipeline" aria-label="System components in execution order">
+          <div>
+            <strong>Dashboard</strong>Choose a journey, fault and expected
+            result.
+          </div>
+          <div>
+            <strong>Node.js service</strong>Validate input, prepare scenarios
+            and stream progress.
+          </div>
+          <div>
+            <strong>Playwright + Chromium</strong>Load the app and intercept the
+            target response in isolation.
+          </div>
+          <div>
+            <strong>Evidence</strong>Compare checks and screenshots. Save
+            locally or export.
+          </div>
+        </div>
+        <p>
+          <b>ContractPulse</b> uses the API schema to generate field mutations
+          for the demo and validate response data. <b>ChaosUI</b> changes data,
+          injects HTTP and network errors, delays responses or reverses search
+          response order. The target backend stays unchanged.
+        </p>
+      </section>
+      <section class="card guide">
+        <small>03 / LOW-LEVEL SYSTEM DESIGN</small>
+        <h2>Inside a null-price replay</h2>
+        <figure class="sequence">
+          <figcaption>
+            One recorded response, two isolated browser contexts
+          </figcaption>
+          <div>
+            <b>Baseline</b><code>GET /api/products</code><i>→</i
+            ><code>price = 1499</code><i>→</i
+            ><strong>₹1,499 · Purchase enabled</strong>
+          </div>
+          <div>
+            <b>Replay</b><code>Recorded JSON copy</code><i>→</i
+            ><code>price = null</code><i>→</i
+            ><strong>Price unavailable · Purchase disabled</strong>
+          </div>
+        </figure>
+        <dl class="trace">
+          <dt>01 · Configure</dt>
+          <dd>
+            <code>POST /api/run</code> carries the fault ID and implementation.
+            The service selects the route and response schema.
+          </dd>
+          <dt>02 · Record</dt>
+          <dd>
+            Playwright captures <code>GET /api/products</code> and verifies the
+            original UI. A built-in suite shares one baseline per journey and
+            records responses by method and URL for that run.
+          </dd>
+          <dt>03 · Inject</dt>
+          <dd>
+            A fresh browser context parses a copy of the recorded JSON. The
+            route handler sets <code>products[0].price = null</code>. Ajv checks
+            the changed body before Playwright returns it to the page.
+          </dd>
+          <dt>04 · Assert</dt>
+          <dd>
+            The runner checks visible cards, fallback text, purchase state and
+            uncaught errors. A failed baseline or missing interception makes the
+            result inconclusive.
+          </dd>
+          <dt>05 · Report</dt>
+          <dd>
+            Newline-delimited JSON carries progress and results back to the
+            dashboard. The exported test reuses the browser checks. AI
+            explanations are optional and never assign the verdict.
+          </dd>
+        </dl>
+      </section>
+      <div class="visuals">
+        <section class="card guide">
+          <small>04 / TECHNOLOGY</small>
+          <h2>What powers Resilix</h2>
+          <p>
+            <b>Interface</b> · HTML, CSS, JavaScript and browser-native charts.
+            IndexedDB stores saved reports in this browser.
+          </p>
+          <p>
+            <b>Execution</b> · Node.js HTTP, Playwright, Chromium, Ajv, JSON
+            Schema and OpenAPI JSON.
+          </p>
+          <p>
+            <b>Delivery</b> · Node tests, Playwright tests, GitHub Actions and
+            Docker. Local guidance works offline. An optional OpenAI integration
+            can explain built-in findings.
+          </p>
+        </section>
+        <section class="card guide">
+          <small>05 / YOUR APPLICATION</small>
+          <h2>Bring a test environment</h2>
+          <p>
+            Allow a trusted origin using <code>RESILIX_ORIGINS</code>. Choose
+            Custom application, enter a page URL and optional fill or click
+            steps, then discover same-origin GET requests.
+          </p>
+          <p>
+            Choose the endpoint, upload a JSON contract for field mutations and
+            specify exact visible text before and after the fault. Use synthetic
+            data. Saved reports and exports can contain screenshots, URLs and
+            step values.
+          </p>
+          <a
+            href="https://github.com/writershubh/Resilix/blob/main/docs/guide.md"
+            target="_blank"
+            rel="noopener"
+            >Read the setup guide ↗</a
+          >
+        </section>
+      </div>
+      <section class="card guide">
+        <small>06 / READING THE RESULTS</small>
+        <h2>What a passing scan means</h2>
+        <p>
+          The pass rate counts passing scenarios among those with a verdict.
+          Inconclusive scenarios stay separate. A failed scenario blocks the
+          run, and an incomplete scan cannot confirm readiness. A pass covers
+          only the selected cases. An invalid response can still produce a
+          passing browser result when the app recovers safely.
+        </p>
+        <p>
+          Use Save run to keep the report in this browser. Close run lets you
+          discard unsaved results. Download JSON for a portable copy.
+        </p>
+        <a href="#lab">Return to the lab →</a>
+      </section>
+    </main>
+    <dialog id="confirmRun" aria-labelledby="confirmTitle">
+      <small>UNSAVED RESULTS</small>
+      <h2 id="confirmTitle">Save this run before closing?</h2>
+      <p>
+        Saving keeps the report, screenshots and test steps in this browser.
+        Closing without saving discards the current run.
+      </p>
+      <p id="saveError" role="alert"></p>
+      <form method="dialog" class="actions">
+        <button value="cancel" autofocus>Cancel</button
+        ><button value="discard">Close without saving</button
+        ><button id="saveClose" value="save">Save and close</button>
+      </form>
+    </dialog>
     <footer>
       <div>
         <strong>Resilix</strong><span>Local browser testing</span

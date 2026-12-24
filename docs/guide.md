@@ -58,7 +58,7 @@ The custom object contains url, steps, endpoint, before, after and kind. Use htt
 
 ## Data handling and optional explanations
 
-The latest ten runs are saved in this browser's IndexedDB, subject to storage quota. Clear them with **Clear local history**. Reports include screenshots and generated code containing the application URL, step values, schema and assertions. Review before sharing. Clear downloaded copies separately.
+Runs stay in memory until you select **Save run** or **Save and close**. Saved runs live in this browser's IndexedDB for the current origin, subject to storage quota. Existing saved history remains available under **Saved runs**. Closing an unsaved run, switching runs or starting a new scan prompts you to save, discard or cancel. Refreshing or leaving the tab may show the browser's standard warning instead. The About view keeps the current run open. Clear them with **Clear local history**. Reports include screenshots and generated code containing the application URL, step values, schema and assertions. Review before sharing. Clear downloaded copies separately.
 
 **Explain evidence** uses deterministic local guidance by default. If the server has OPENAI_API_KEY, clicking the button for a demo finding sends the built-in scenario ID, outcome, allowlisted check names and booleans, and coarse error categories to the OpenAI Responses API. RESILIX_AI_MODEL overrides the default model. Network calls may incur costs. Custom journeys have no AI button. Browser assertions always determine the verdict. The adapter was tested with simulated responses. A live model response has not been verified.
 
@@ -69,3 +69,10 @@ The latest ten runs are saved in this browser's IndexedDB, subject to storage qu
 The demo store is the synthetic catalog exercised by the runner. Add products, adjust quantities or decrease to zero to remove an item. This tab's cart survives reloads and stays separate from automated test contexts. The checkout and cart fault tests use dedicated fixtures. No payments are processed.
 
 Use the header icon to override the system theme. Select a screenshot for a larger view. If a saved result predates screenshot capture, rerun the scenario to collect new evidence. After updating the source, restart the Node process and reload the dashboard together. An older server can serve new UI files while still running an outdated API.
+
+
+## Read the charts
+
+Use **View scan insights** or scroll below the browser evidence. The outcome bars show the shares and counts of passed, failed and inconclusive scenarios by journey or fault family. Select a bar and a scenario to see its screenshots.
+
+Browser checks compares individual assertions across the baseline and replay. The denominators can differ because recovery checks depend on the fault. The contract ring excludes unchecked responses. A violation is expected for many injected faults. The important question is whether the user-facing checks still passed. The failure chart shows the critical and silent shares of failed scenarios. A single failure can count in both categories.

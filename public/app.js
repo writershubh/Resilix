@@ -42,6 +42,7 @@ function toggle(value) {
   for (const id of ["settings", "history", "clear"]) $(id).disabled = value;
   $("suite").disabled = value || $("journey").value === "custom";
   document.querySelector("progress").hidden = !value;
+  actions();
 }
 async function post(path, input) {
   const r = await fetch("/api/" + path, {
@@ -282,42 +283,159 @@ function draw() {
   }
   $("report").disabled = !rows.length || busy;
 }
+const initialView = $("results").innerHTML;
+let writing = false;
+function unsaved() {
+  return !!current?.rows.length && !runs.includes(current);
+}
+function actions() {
+  const visible = !!current?.rows.length && !busy;
+  $("runInfo").hidden = $("saveRun").hidden = $("closeRun").hidden = !visible;
+  $("saveRun").disabled = writing || !unsaved();
+  $("saveRun").textContent = writing
+    ? "Saving…"
+    : unsaved()
+      ? "Save run"
+      : "Saved";
+  $("closeRun").disabled = writing;
+  $("run").disabled = writing;
+  $("suite").disabled = busy || writing || $("journey").value === "custom";
+  $("saveState").textContent = unsaved()
+    ? "Unsaved run"
+    : "Saved in this browser";
+  $("history").disabled = busy || writing || !runs.length;
+  $("clear").disabled = busy || writing || !runs.length;
+  $("history").value = runs.includes(current) ? current.date : "";
+}
 function historyOptions() {
-  options(
-    $("history"),
-    runs.map((r, i) => [
-      i,
-      new Date(r.date).toLocaleTimeString() +
+  options($("history"), [
+    ["", runs.length ? "Choose a saved run" : "No saved runs"],
+    ...runs.map((r) => [
+      r.date,
+      new Date(r.date).toLocaleString() +
         " · " +
         r.mode +
         " · " +
-        (r.suite ? "Suite" : r.rows[0].fault.journey || "catalog"),
+        (r.suite ? "Suite" : r.rows[0].fault.label),
     ]),
-  );
+  ]);
+  $("history").options[0].disabled = true;
+  actions();
 }
 function restore(run) {
   current = run;
   filter = "";
   show(run.rows.find((r) => r.status === "failed") || run.rows[0]);
   draw();
+  actions();
+  insights();
 }
-function save() {
-  if (!db) return;
-  const tx = db.transaction("sessions", "readwrite");
-  tx.objectStore("sessions").put(runs, "recent");
-  tx.onabort = () => {
-    $("progress").textContent =
-      "Storage full. Download this report before closing.";
-  };
+function resetView() {
+  selected = null;
+  current = { rows: [], total: 0 };
+  filter = "";
+  $("results").innerHTML = initialView;
+  $("count").textContent = $("explanation").textContent = "";
+  $("explain").hidden = $("export").hidden = $("insights").hidden = true;
+  $("progress").textContent = "Each test runs a baseline and a replay.";
+  draw();
+  actions();
 }
-$("history").onchange = () => restore(runs[Number($("history").value)]);
-$("clear").onclick = () => {
-  if (confirm("Delete saved runs from this browser?")) {
-    runs = [];
-    save();
-    location.reload();
+function persist(run) {
+  return new Promise((resolve, reject) => {
+    if (!db)
+      return reject(
+        Error("Storage unavailable. Download a JSON report before closing."),
+      );
+    const tx = db.transaction("sessions", "readwrite");
+    const store = tx.objectStore("sessions");
+    let next = [];
+    const read = store.get("recent");
+    read.onsuccess = () => {
+      if (run)
+        next = [run, ...(read.result || []).filter((r) => r.date !== run.date)];
+      store.put(next, "recent");
+    };
+    tx.oncomplete = () => resolve(next);
+    tx.onabort = () =>
+      reject(
+        Error(
+          "Could not save history. Check browser storage or download the JSON report.",
+        ),
+      );
+  });
+}
+async function writeHistory(run) {
+  if (writing) return false;
+  writing = true;
+  actions();
+  try {
+    runs = await persist(run);
+    return true;
+  } catch (e) {
+    $("progress").textContent = e.message;
+    $("saveError").textContent = e.message;
+    return false;
+  } finally {
+    writing = false;
+    historyOptions();
+  }
+}
+async function canReplace() {
+  if (writing || busy) return false;
+  if (!unsaved()) return true;
+  const dialog = $("confirmRun");
+  $("saveError").textContent = "";
+  const choice = await new Promise((resolve) => {
+    const form = dialog.querySelector("form");
+    function finish(value) {
+      form.onsubmit = dialog.oncancel = null;
+      dialog.close();
+      resolve(value);
+    }
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      finish(event.submitter?.value || "cancel");
+    };
+    dialog.oncancel = (event) => {
+      event.preventDefault();
+      finish("cancel");
+    };
+    dialog.showModal();
+  });
+  if (choice === "save") return writeHistory(current);
+  return choice === "discard";
+}
+$("saveRun").onclick = () => writeHistory(current);
+$("closeRun").onclick = async () => {
+  if (await canReplace()) resetView();
+};
+$("history").onchange = async () => {
+  const date = $("history").value;
+  actions();
+  if (await canReplace()) {
+    const run = runs.find((r) => r.date === date);
+    if (run) {
+      restore(run);
+      $("progress").textContent = "Viewing saved results";
+    }
   }
 };
+$("clear").onclick = async () => {
+  const viewingSaved = runs.includes(current);
+  if (
+    confirm("Delete all saved runs from this browser?") &&
+    (await writeHistory(null)) &&
+    viewingSaved
+  )
+    resetView();
+};
+window.addEventListener("beforeunload", (event) => {
+  if (unsaved() || writing) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
 async function replay(input, receive) {
   const stream = (await post("run", input)).body.pipeThrough(
     new TextDecoderStream(),
@@ -357,7 +475,10 @@ async function start(suite) {
     $("progress").textContent = "Select a fault before running.";
     return;
   }
+  if (!(await canReplace())) return;
   toggle(true);
+  $("insights").hidden = true;
+  selected = null;
   filter = "";
   current = {
     date: new Date().toISOString(),
@@ -369,6 +490,7 @@ async function start(suite) {
   const progress = document.querySelector("progress");
   progress.max = queue.length;
   progress.value = 0;
+  actions();
   draw();
   $("results").textContent = "Waiting for Chromium…";
   $("export").hidden = $("explain").hidden = true;
@@ -388,17 +510,18 @@ async function start(suite) {
         draw();
       },
     );
-    runs = [current, ...runs].slice(0, 10);
-    save();
-    historyOptions();
-    restore(current);
+
     $("progress").textContent = "Finished · " + new Date().toLocaleTimeString();
   } catch (error) {
     $("progress").textContent = error.message;
     if (!current.rows.length) $("results").textContent = "No results received.";
   } finally {
     toggle(false);
-    draw();
+    if (current.rows.length) restore(current);
+    else {
+      draw();
+      actions();
+    }
   }
 }
 $("run").onclick = () => start(false);
@@ -454,16 +577,13 @@ $("explain").onclick = async () => {
       saved.onsuccess = () => resolve(saved.result || []);
       saved.onerror = reject;
     });
-    if (runs.length) {
-      historyOptions();
-      restore(runs[0]);
-    }
   } catch {
     $("progress").textContent =
       "Local history unavailable. Download reports before closing.";
   }
   configure();
   toggle(false);
+  historyOptions();
 })().catch((e) => {
   $("progress").textContent = e.message;
 });
@@ -491,4 +611,178 @@ $("theme").onclick = () => {
       document.documentElement.dataset.theme,
     );
   } catch {}
+};
+
+function routePage() {
+  const guide = location.hash === "#about";
+  $("lab").hidden = guide;
+  $("about").hidden = !guide;
+  $("aboutLink").textContent = guide ? "Lab" : "About";
+  $("aboutLink").href = guide ? "#lab" : "#about";
+  document.title = guide ? "About Resilix" : "Resilix · Browser testing";
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", routePage);
+routePage();
+
+function meter(parent, label, value, total, tone) {
+  const line = add(parent, "div", "", "meter");
+  const caption = add(line, "div", "", "row");
+  add(caption, "span", label);
+  add(
+    caption,
+    "strong",
+    total
+      ? value + " / " + total + " · " + Math.round((value * 100) / total) + "%"
+      : "No data",
+  );
+  const track = add(line, "div", "", "track");
+  add(track, "i", "", tone).style.width =
+    (total ? (value * 100) / total : 0) + "%";
+}
+function inspectRows(label, rows) {
+  $("inspection").hidden = false;
+  $("groupTitle").textContent = label + " · " + rows.length + " scenarios";
+  const list = $("members");
+  list.replaceChildren();
+  for (const r of rows) {
+    const b = add(list, "button", "", "row");
+    add(b, "span", r.fault.label);
+    add(b, "strong", r.status + " ↗", r.status);
+    b.onclick = () => {
+      filter = "";
+      show(r);
+      draw();
+      document.querySelector(".evidence").scrollIntoView({ block: "start" });
+    };
+  }
+  $("inspection").scrollIntoView({ block: "nearest" });
+}
+function outcomes() {
+  $("inspection").hidden = true;
+  const parent = $("outcomes");
+  parent.replaceChildren();
+  const groups = new Map();
+  for (const r of current.rows) {
+    const key = r.fault[$("group").value] || "Other";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  for (const [label, rows] of groups) {
+    const counts = stats({ rows }).counts;
+    const button = add(parent, "button", "", "stack");
+    const line = add(button, "span", "", "row");
+    add(line, "strong", label);
+    add(
+      line,
+      "span",
+      counts.passed +
+        " passed · " +
+        counts.failed +
+        " failed · " +
+        counts.inconclusive +
+        " inconclusive",
+    );
+    const track = add(button, "span", "", "track");
+    for (const [status, n] of Object.entries(counts))
+      add(track, "i", "", status).style.width = (100 * n) / rows.length + "%";
+    button.onclick = () => inspectRows(label, rows);
+  }
+}
+function insights() {
+  const rows = current.rows;
+  $("insights").hidden = false;
+  $("scanLabel").textContent =
+    rows.length +
+    (rows.length === 1 ? " scenario" : " scenarios") +
+    " · " +
+    new Date(current.date).toLocaleString();
+  outcomes();
+  const comparison = $("comparison");
+  comparison.replaceChildren();
+  for (const phase of ["baseline", "injected"]) {
+    const checks = rows.flatMap((r) => r[phase]?.checks || []);
+    meter(
+      comparison,
+      phase === "baseline" ? "Baseline" : "Replay",
+      checks.filter((c) => c.pass).length,
+      checks.length,
+      phase === "baseline" ? "reference" : "passed",
+    );
+  }
+  $("checkNote").textContent =
+    "Each scenario contributes its own checks. The replay can have different expectations from the baseline.";
+  const evaluated = rows.filter((r) => r.injected?.contract);
+  const violations = evaluated.filter((r) => !r.injected.contract.valid);
+  const contract = $("contractChart");
+  contract.replaceChildren();
+  const donut = add(contract, "div", "", "donut");
+  if (!evaluated.length) donut.style.background = "var(--line)";
+  donut.style.setProperty(
+    "--portion",
+    (evaluated.length ? (100 * violations.length) / evaluated.length : 0) + "%",
+  );
+  add(
+    donut,
+    "strong",
+    evaluated.length ? violations.length + " / " + evaluated.length : "—",
+  );
+  const legend = add(contract, "div");
+  for (const [label, n] of [
+    ["Violated", violations.length],
+    ["Valid", evaluated.length - violations.length],
+    ["Not evaluated", rows.length - evaluated.length],
+  ]) {
+    const item = add(legend, "div", "", "row");
+    add(item, "span", label);
+    add(item, "strong", n);
+  }
+  $("contractNote").textContent = violations.length
+    ? violations.filter((r) => r.status === "passed").length +
+      " of " +
+      violations.length +
+      " invalid responses passed the browser checks."
+    : "The ring shows violations among responses checked against a schema.";
+  const failed = rows.filter((r) => r.status === "failed");
+  const breakdown = $("breakdown");
+  breakdown.replaceChildren();
+  if (failed.length) {
+    meter(
+      breakdown,
+      "Critical failures",
+      failed.filter((r) => r.severity === "critical").length,
+      failed.length,
+      "failed",
+    );
+    meter(
+      breakdown,
+      "Silent failures",
+      failed.filter((r) => r.silent).length,
+      failed.length,
+      "inconclusive",
+    );
+    $("failureNote").textContent =
+      "A silent failure has no uncaught browser error. It can also be critical.";
+  } else {
+    const unresolved =
+      rows.filter((r) => r.status === "inconclusive").length +
+      Math.max(0, current.total - rows.length);
+    add(
+      breakdown,
+      "h2",
+      unresolved ? "Verification incomplete" : "No failed scenarios",
+      unresolved ? "inconclusive" : "passed",
+    );
+    $("failureNote").textContent = unresolved
+      ? unresolved + " unresolved. Check the baseline and request match."
+      : "All configured scenarios passed. Try the original implementation to compare behavior.";
+  }
+}
+$("jump").onclick = () => {
+  $("insightTitle").focus({ preventScroll: true });
+  $("insights").scrollIntoView();
+};
+$("group").onchange = outcomes;
+$("hideGroup").onclick = () => {
+  $("inspection").hidden = true;
 };
