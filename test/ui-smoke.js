@@ -13,13 +13,70 @@ const server = createServer().listen(0, "127.0.0.1", async () => {
     page.on("pageerror", (e) => console.error("Page error", e));
     page.setDefaultTimeout(10000);
     await page.goto("http://127.0.0.1:" + server.address().port);
-    for (const width of [390, 1280]) {
+    await page.waitForSelector("#tryExample:enabled");
+    await page.evaluate(async () => {
+      const db = await new Promise((resolve, reject) => {
+        const open = indexedDB.open("resilix", 1);
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("sessions", "readwrite");
+        tx.objectStore("sessions").put(
+          [
+            { date: "legacy", rows: [] },
+            { date: "broken", rows: [{}] },
+          ],
+          "recent",
+        );
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error);
+      });
+      db.close();
+    });
+    await page.reload();
+    await page.waitForSelector("#tryExample:enabled");
+    assert.equal(
+      await page.locator("#progress").innerText(),
+      "Each test runs a baseline and a replay.",
+    );
+    async function checkGrid() {
+      const [rate, outcomes, history, setup, evidence] = await Promise.all(
+        [
+          ".metrics .score",
+          ".metrics .outcomes",
+          ".metrics .history",
+          ".workspace .config",
+          ".workspace .evidence",
+        ].map((s) => page.locator(s).boundingBox()),
+      );
+      assert.equal(rate.x, setup.x);
+      assert.equal(rate.width, setup.width);
+      assert.equal(outcomes.x, evidence.x);
+      assert.equal(history.x + history.width, evidence.x + evidence.width);
+      assert.equal(setup.y, evidence.y);
+      assert.equal(setup.height, evidence.height);
+    }
+    for (const width of [390, 800, 1024, 1440, 1280]) {
       await page.setViewportSize({ width, height: 900 });
+      if (width >= 800) await checkGrid();
       const intro = await page.locator(".lab-intro").boundingBox();
       const lab = await page.locator("#lab h1").boundingBox();
       assert.ok(intro && intro.y + intro.height <= lab.y);
-      assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+      assert.ok(
+        await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      );
     }
+    await page.screenshot({ path: "evidence/landing.png", fullPage: true });
+    for (const id of ["checkout-error", "search-race", "price-null"]) {
+      await page.click('[data-id="' + id + '"]');
+      await page.click("#tryExample");
+      assert.equal(await page.inputValue("#fault"), id);
+    }
+    await page.click("#aboutLink");
+    await page.click("#home");
+    await page.locator("#lab").waitFor();
+    assert.equal(await page.evaluate(() => scrollY), 0);
     await page.click("#aboutLink");
     await page.locator("#about .pipeline").waitFor();
     await page.screenshot({ path: "evidence/about.png", fullPage: true });
@@ -38,6 +95,7 @@ const server = createServer().listen(0, "127.0.0.1", async () => {
       .getByRole("heading", { name: "PASSED", exact: true })
       .waitFor({ timeout: 30000 });
     await page.locator("#saveRun:enabled").waitFor();
+    await checkGrid();
     assert.equal(await page.locator("#history option").count(), 1);
     await page.click("#closeRun");
     await page.click('#confirmRun [value="cancel"]');

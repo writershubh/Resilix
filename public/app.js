@@ -244,13 +244,14 @@ function draw() {
   $("score").textContent = score === null ? "—" : score + "%";
   $("ring").style.setProperty("--rate", (score || 0) + "%");
   $("decision").textContent = decision;
-  $("summary").textContent =
-    rows.length +
-    " of " +
-    current.total +
-    " run · " +
-    rows.filter((r) => r.severity === "critical").length +
-    " critical";
+  $("summary").textContent = !current.total
+    ? "Run a test to start"
+    : rows.length +
+      " of " +
+      current.total +
+      " run · " +
+      rows.filter((r) => r.severity === "critical").length +
+      " critical";
   $("bars").replaceChildren();
   for (const [k, count] of Object.entries(counts)) {
     const b = add(
@@ -299,6 +300,7 @@ function actions() {
       : "Saved";
   $("closeRun").disabled = writing;
   $("run").disabled = writing;
+  $("tryExample").disabled = busy || writing || $("settings").disabled;
   $("suite").disabled = busy || writing || $("journey").value === "custom";
   $("saveState").textContent = unsaved()
     ? "Unsaved run"
@@ -306,6 +308,23 @@ function actions() {
   $("history").disabled = busy || writing || !runs.length;
   $("clear").disabled = busy || writing || !runs.length;
   $("history").value = runs.includes(current) ? current.date : "";
+}
+// Older builds could store empty runs when no fault was selected.
+// Skip unusable entries for display without rewriting the underlying history.
+function readableRuns(records) {
+  return Array.isArray(records)
+    ? records.filter(
+        (run) =>
+          typeof run?.date === "string" &&
+          Array.isArray(run.rows) &&
+          run.rows.length > 0 &&
+          run.rows.every(
+            (row) =>
+              typeof row?.fault?.label === "string" &&
+              ["passed", "failed", "inconclusive"].includes(row.status),
+          ),
+      )
+    : [];
 }
 function historyOptions() {
   options($("history"), [
@@ -353,7 +372,12 @@ function persist(run) {
     const read = store.get("recent");
     read.onsuccess = () => {
       if (run)
-        next = [run, ...(read.result || []).filter((r) => r.date !== run.date)];
+        next = [
+          run,
+          ...(Array.isArray(read.result) ? read.result : []).filter(
+            (r) => r?.date !== run.date,
+          ),
+        ];
       store.put(next, "recent");
     };
     tx.oncomplete = () => resolve(next);
@@ -370,7 +394,7 @@ async function writeHistory(run) {
   writing = true;
   actions();
   try {
-    runs = await persist(run);
+    runs = readableRuns(await persist(run));
     return true;
   } catch (e) {
     $("progress").textContent = e.message;
@@ -574,7 +598,7 @@ $("explain").onclick = async () => {
       .objectStore("sessions")
       .get("recent");
     runs = await new Promise((resolve, reject) => {
-      saved.onsuccess = () => resolve(saved.result || []);
+      saved.onsuccess = () => resolve(readableRuns(saved.result));
       saved.onerror = reject;
     });
   } catch {
@@ -622,6 +646,13 @@ function routePage() {
   document.title = guide ? "About Resilix" : "Resilix · Browser testing";
   window.scrollTo(0, 0);
 }
+$("home").onclick = (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (location.hash)
+    history.pushState(null, "", location.pathname + location.search);
+  routePage();
+};
 window.addEventListener("hashchange", routePage);
 routePage();
 
@@ -785,4 +816,49 @@ $("jump").onclick = () => {
 $("group").onchange = outcomes;
 $("hideGroup").onclick = () => {
   $("inspection").hidden = true;
+};
+
+const examples = {
+  "price-null": [
+    "GET /api/products",
+    '"price": null',
+    "Show “Price unavailable” and disable purchase.",
+  ],
+  "checkout-error": [
+    "POST /api/checkout",
+    "HTTP 500",
+    "Offer a retry without confirming the order.",
+  ],
+  "search-race": [
+    "GET /api/search",
+    "Older results arrive last",
+    "Keep the latest search results on screen.",
+  ],
+};
+let previewId = "price-null";
+for (const button of $("examples").querySelectorAll("button")) {
+  button.onclick = () => {
+    previewId = button.dataset.id;
+    for (const option of $("examples").children)
+      option.setAttribute("aria-pressed", String(option === button));
+    const [request, fault, result] = examples[previewId];
+    $("exampleRequest").textContent = request;
+    $("exampleFault").textContent = fault;
+    $("exampleResult").textContent = result;
+  };
+}
+$("tryExample").onclick = () => {
+  const example = faults.find((f) => f.id === previewId);
+  if (!example) return;
+  $("journey").value = example.journey;
+  configure();
+  $("fault").value = example.id;
+  $("progress").textContent =
+    "Selected " + example.label + ". Choose Run scenario to start.";
+  $("labTitle").scrollIntoView({
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+  });
+  $("fault").focus({ preventScroll: true });
 };

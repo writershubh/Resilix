@@ -9,15 +9,17 @@
   <body>
     <header>
       <nav>
-        <strong
-          ><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true">
-            <path
-              d="M3 26V6h14a7 7 0 0 1 0 14h-4l7 7M9 12h8"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="4"
-            /></svg
-          >Resilix</strong
+        <a id="home" href="#lab" aria-label="Resilix home"
+          ><strong
+            ><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true">
+              <path
+                d="M3 26V6h14a7 7 0 0 1 0 14h-4l7 7M9 12h8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+              /></svg
+            >Resilix</strong
+          ></a
         ><span>Browser testing</span><a id="aboutLink" href="#about">About</a>
         <a href="/products" target="_blank" rel="noopener">Demo store ↗</a>
         <button id="theme" aria-label="Switch to dark mode">
@@ -44,28 +46,67 @@
     </header>
     <main id="lab">
       <section class="lab-intro" aria-labelledby="intro-title">
-        <h2 id="intro-title">Find frontend failures before your users do.</h2>
-        <p>
-          Resilix is an open-source, AI-assisted frontend resilience testing
-          platform that combines API contract validation with chaos engineering.
-        </p>
-        <p>
-          Resilix automatically generates failure scenarios from the demo
-          catalog’s API schema. You can also bring your own API specification
-          and choose a fault to test. Resilix injects network errors, delays or
-          malformed data into a browser session and checks how the frontend responds.
-        </p>
-        <p>
-          Catch crashes, silent UI failures and race conditions with
-          side-by-side screenshots and reproducible browser checks. Export a
-          Playwright regression test to verify your fix, or use optional AI
-          analysis to explore likely causes of failures in the demo.
-        </p>
+        <div class="pitch">
+          <small>OPEN-SOURCE FRONTEND TESTING</small>
+          <h2 id="intro-title">
+            Find frontend failures<br /><em>before your users do.</em>
+          </h2>
+          <p>
+            Resilix injects API faults into a real browser. Compare what users
+            see, catch silent errors and export a Playwright test to verify the
+            fix.
+          </p>
+          <div class="intro-links">
+            <button id="tryExample" disabled>Try in the lab ↓</button>
+            <a href="#about">How it works →</a>
+          </div>
+        </div>
+        <div class="preview">
+          <div class="row">
+            <small>SCENARIO PREVIEW</small>
+            <svg
+              width="54"
+              height="18"
+              viewBox="0 0 54 18"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M1 9h13l5-7 7 14 6-10 4 3h17"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div id="examples" role="group" aria-label="Preview a fault">
+            <button data-id="price-null" aria-pressed="true">Null price</button>
+            <button data-id="checkout-error" aria-pressed="false">
+              HTTP 500
+            </button>
+            <button data-id="search-race" aria-pressed="false">
+              Stale search
+            </button>
+          </div>
+          <div aria-live="polite" id="exampleContent">
+            <code id="exampleRequest">GET /api/products</code>
+            <div class="signal">
+              <span>Injected</span
+              ><strong id="exampleFault">"price": null</strong>
+            </div>
+            <div class="signal">
+              <span>Expected</span
+              ><strong id="exampleResult"
+                >Show “Price unavailable” and disable purchase.</strong
+              >
+            </div>
+          </div>
+        </div>
       </section>
       <div class="row">
         <div>
           <small>WORKSPACE / CHROMIUM</small>
-          <h1>Resilience lab</h1>
+          <h1 id="labTitle" tabindex="-1">Resilience lab</h1>
         </div>
         <div class="actions">
           <button id="saveRun" hidden>Save run</button>
@@ -87,7 +128,7 @@
             <span id="summary">Run a test to start</span>
           </div>
         </div>
-        <div class="card">
+        <div class="card outcomes">
           <small>SCENARIOS BY OUTCOME</small>
           <div id="bars"></div>
         </div>
@@ -196,8 +237,8 @@
               </svg>
               <h2>Compare two browser runs</h2>
               <p>
-                Start with a null price. Check whether the catalog stays usable
-                and the purchase button is disabled.
+                Run a scenario to see the baseline and replay side by side, with
+                screenshots and checks for the selected fault.
               </p>
             </div>
           </div>

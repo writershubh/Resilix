@@ -87,3 +87,7 @@ The [scan charts](evidence/scan-insights.png) use measured scenario, assertion a
 Added a short explanation above Resilience lab and a first action using the default null-price test. The Chromium dashboard suite passed, including placement and horizontal overflow checks at 390 and 1280 pixels. See the [updated dashboard](evidence/dashboard.png).
 
 The revised introduction leads with the project goal and distinguishes automatic demo scenarios from user-selected custom faults and optional AI guidance. The dashboard suite passed again at mobile and desktop widths.
+
+### Interactive landing page · 2026-12-24
+
+Codex implemented three selectable fault previews and a shortcut to configure each scenario. The [landing page](evidence/landing.png) places the pass rate above setup and the two remaining metrics above evidence. Chromium checked column edges and equal panel heights at 800, 1024, 1280 and 1440 pixels, plus horizontal fit at 390 pixels. The UI suite also exercised the home link, setup with two incomplete history records, and saving and reopening a valid run. Incomplete entries are skipped for display without clearing the underlying history.
