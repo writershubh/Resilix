@@ -22,7 +22,7 @@ jobs:
       - run: npm run test:export
       - run: npm run test:ui
       - run: npm run benchmark
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: browser-evidence
           path: |

@@ -59,3 +59,11 @@ The same session retained context across the runner, UI and workflow. The user a
 ### Ship
 
 [Clean Ubuntu checkout and Docker verification](https://github.com/writershubh/Resilix/actions/runs/51566178519) both passed after the readiness fix. This included a real Chromium replay inside the non-root container, the full benchmark and dashboard checks. The release workflow repeats both gates for a matching tag. See [release artifacts](https://github.com/writershubh/Resilix/releases) and [release instructions](docs/release.md).
+
+### Release verification · 2026-12-24
+
+- [v0.2.0](https://github.com/writershubh/Resilix/releases/tag/v0.2.0) was built from [0b5c246](https://github.com/writershubh/Resilix/commit/0b5c246). [Tagged workflow](https://github.com/writershubh/Resilix/actions/runs/51566469214) passed browser, Docker and packaging jobs.
+- Codex downloaded the published ZIP and SHA256SUMS to a fresh temporary directory. The checksum matched. After extraction, npm ci, all 22 Node tests and the dashboard smoke test passed using the installed Chromium runtime.
+- The published ZIP SHA-256 is `277430e47c59ae72f8d78cb98f23d47fd6fea4ac568040e6a41ddd76ea641ee5`.
+- A separate interactive Chromium check invoked Run all scenarios on the repaired implementation. All 23 passed. Failed and passed filters displayed zero and 23 entries respectively. Reloading restored the suite.
+- The release run warned about the artifact uploader's deprecated action runtime. The follow-up on main moves the uploader to v6. The published archive remains unchanged.
