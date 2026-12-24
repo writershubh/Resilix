@@ -103,3 +103,12 @@ The theme menu was checked visually and tested with emulated light and dark devi
 Codex moved the walkthrough ahead of the lab and added sticky navigation and [multi-select help](evidence/help.png). The Chromium smoke test checked section ordering at five widths, header position after scrolling, two local answers without POST requests, a typed local match and an unmatched question. The mobile contact form displayed confirmation with no extra POST. No email integration or delivery is claimed.
 
 The 24 Node tests included simulated model matches, unknown results, invalid model output and rate limiting. No live AI key was available. The four browser tests included a simulated rename of price to unitPrice. The original schema rejected the changed payload, and the storefront showed Price unavailable and disabled purchasing. This verifies fallback behavior. Automatic frontend synchronization is outside the current implementation. The exported Playwright regression passed.
+
+## ContractSync development · 2026-12-24
+
+**Request.** Implement ContractSync and improve release quality and lifecycle evidence. This iteration uses Codex model `gpt-6.3-astra`. The session exposes no reasoning-effort setting. Each entry records that as unavailable. No model switch, token count or effort level is inferred from the complexity of a task. Runtime AI features are separate from the development model.
+
+| Stage | Model | Reasoning effort | Work and evidence |
+| --- | --- | --- | --- |
+| Understand | gpt-6.3-astra | Unavailable | Reviewed the user's request, the 0.4 rename regression and direct price bindings. Opened [compatibility issue 1](https://github.com/writershubh/Resilix/issues/1) and [quality issue 2](https://github.com/writershubh/Resilix/issues/2). |
+| Plan | gpt-6.3-astra | Unavailable | [ADR 001](docs/adr/001-contract-sync.md) defines the trust boundary, rejected alternatives, conditions for an automatic change and browser gate. |
