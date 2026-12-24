@@ -44,13 +44,22 @@
     </header>
     <main id="lab">
       <section class="lab-intro" aria-labelledby="intro-title">
-        <h2 id="intro-title">What do your users see when an API fails?</h2>
+        <h2 id="intro-title">Find frontend failures before your users do.</h2>
         <p>
-          Resilix simulates slow requests, server errors and missing data in a
-          browser so you can spot crashes and subtle mistakes before release.
-          Try the default test below. Click <strong>Run scenario</strong> to
-          compare the demo store’s normal catalog with the same page when the API
-          returns a null price.
+          Resilix is an open-source, AI-assisted frontend resilience testing
+          platform that combines API contract validation with chaos engineering.
+        </p>
+        <p>
+          Resilix automatically generates failure scenarios from the demo
+          catalog’s API schema. You can also bring your own API specification
+          and choose a fault to test. Resilix injects network errors, delays or
+          malformed data into a browser session and checks how the frontend responds.
+        </p>
+        <p>
+          Catch crashes, silent UI failures and race conditions with
+          side-by-side screenshots and reproducible browser checks. Export a
+          Playwright regression test to verify your fix, or use optional AI
+          analysis to explore likely causes of failures in the demo.
         </p>
       </section>
       <div class="row">

@@ -85,3 +85,5 @@ The [scan charts](evidence/scan-insights.png) use measured scenario, assertion a
 ### First-visit introduction · 2026-12-24
 
 Added a short explanation above Resilience lab and a first action using the default null-price test. The Chromium dashboard suite passed, including placement and horizontal overflow checks at 390 and 1280 pixels. See the [updated dashboard](evidence/dashboard.png).
+
+The revised introduction leads with the project goal and distinguishes automatic demo scenarios from user-selected custom faults and optional AI guidance. The dashboard suite passed again at mobile and desktop widths.
