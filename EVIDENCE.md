@@ -10,13 +10,18 @@
 | Test | Codex ran local contract and Chromium checks | 18 contract checks passed. Browser suite passed six repaired scenarios and detected the original crash and silent failure. One exported test passed. |
 | Review | Codex checked the original null-price failure against the repaired behavior | Original produced a toFixed error. Repaired displayed the fallback and disabled purchase. |
 | Document | Codex recorded setup and limitations | README.md and AGENTS.md added. |
-| Ship | Local runnable source and lockfile | Public repository and hosted URL have not been created. |
-| Automate | GitHub Actions workflow added | Local commands passed. Hosted workflow has not been run. |
+| Ship | Local runnable source and lockfile | [Public source and setup](https://github.com/writershubh/Resilix/tree/793f60697f2cfb487f250a991c8b3cfcc0d8a80a) are available for local execution. |
+| Automate | GitHub Actions workflow added | [GitHub Actions run 51564223111](https://github.com/writershubh/Resilix/actions/runs/51564223111) passed on Ubuntu in 53 seconds, including contract, browser and exported regression tests. |
 
-Capability used was Codex for source editing and command execution. The session identifies the model as GPT-6. See the repository history for the initial release commit.
+Capability used was Codex for source editing and command execution. The original build record identifies the GPT-6 family. Exact reasoning effort per stage was not recorded. See the repository history for the initial release commit.
 
 ## Artifacts
 
 - evidence/results.json contains the measured original and repaired null-price checks.
 - evidence/original/ and evidence/repaired/ contain baseline and injected screenshots. Traces are generated locally.
 - evidence/dashboard.png captures the verified dashboard interaction.
+
+
+## Publication review
+
+Codex (gpt-6.3-astra) checked the source, reran 18 contract tests and verified the public repository and hosted workflow. The review identified a test gap in [the browser runner](src/runner.js). Counting three cards can pass when CSS hides them. A follow-up test should hide a card and require the visible-card check to fail. The hosted run also reported a runtime deprecation warning for the checkout and setup-node actions.

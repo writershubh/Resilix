@@ -47,7 +47,7 @@ The CLI accepts JSON Schema or a JSON OpenAPI document with a schema pointer as 
 
 ## Scope and limitations
 
-This release targets one controlled catalog journey and Chromium. The original and repaired implementations are deliberately included for demonstration. The browser runner does not yet discover arbitrary applications, import full OpenAPI documents into the dashboard, support multiple concurrent journeys, persist run history in SQLite or simulate request races. The generic schema CLI validates responses independently. Browser checks are specific to the demo and should be extended for other journeys. No public deployment or hosted CI run is claimed.
+This release targets one controlled catalog journey and Chromium. The original and repaired implementations are deliberately included for demonstration. The browser runner does not yet discover arbitrary applications, import full OpenAPI documents into the dashboard, support multiple concurrent journeys, persist run history in SQLite or simulate request races. The generic schema CLI validates responses independently. Browser checks are specific to the demo and should be extended for other journeys. Run the app locally. The [initial GitHub Actions run](https://github.com/writershubh/Resilix/actions/runs/51564223111) passed.
 
 The original implementation intentionally renders an invalid string price as zero, demonstrating a silent failure. The repaired implementation guards numeric values and disables purchase when the price or stock is invalid. Empty arrays are valid under the bundled schema unless a minimum length is specified.
 
