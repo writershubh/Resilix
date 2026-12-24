@@ -2,6 +2,7 @@ const {chromium}=require('playwright');
 const {createServer}=require('../src/server');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+delete process.env.OPENAI_API_KEY;
 const server=createServer().listen(0,'127.0.0.1',async()=>{
  let browser;
  try{
@@ -15,7 +16,25 @@ const server=createServer().listen(0,'127.0.0.1',async()=>{
   fs.mkdirSync('evidence',{recursive:true});
   await page.screenshot({path:'evidence/dashboard.png',fullPage:true});
   assert.equal(await page.locator('#export').isVisible(),true);
-  console.log('Dashboard run, explanation and export control verified');
+  const download=page.waitForEvent('download');
+  await page.click('#report');
+  const report=JSON.parse(fs.readFileSync(await (await download).path(),'utf8'));
+  assert.equal(report.score,100);
+  assert.ok(report.rows[0].injected.image);
+  await page.reload();
+  await page.getByText('Scenario passed',{exact:true}).waitFor();
+  await page.selectOption('#journey','custom');
+  await page.click('#discover');
+  await page.getByText('GET /api/products',{exact:true}).waitFor();
+  await page.setInputFiles('#schema','schemas/product.json');
+  await page.selectOption('#kind','null');
+  await page.fill('#after','Price unavailable');
+  await page.click('#run');
+  await page.getByText('custom / custom',{exact:true}).waitFor();
+  await page.getByRole('heading',{name:'PASSED',exact:true}).waitFor();
+  await page.setViewportSize({width:390,height:840});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log('Verified report, history, discovery, schema upload, replay and mobile layout');
  }catch(e){console.error(e);process.exitCode=1}
  finally{if(browser)await browser.close();server.close()}
 });
