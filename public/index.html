@@ -1,39 +1,168 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resilix · Browser testing</title><link rel="stylesheet" href="/style.css"></head>
-<body>
-<header><nav><strong><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26V6h14a7 7 0 0 1 0 14h-4l7 7M9 12h8" fill="none" stroke="currentColor" stroke-width="4"/></svg>Resilix</strong><span>Browser testing</span><a href="/products" target="_blank" rel="noopener">Demo store ↗</a></nav></header>
-<main>
-<div class="row"><div><small>WORKSPACE / CHROMIUM</small><h1>Resilience lab</h1></div><div class="actions"><button id="report" disabled>↓ JSON report</button><button id="suite" disabled>Run all scenarios</button></div></div>
-<section class="metrics">
-<div class="card score"><div id="ring"><b id="score">—</b></div><div><small>PASS RATE</small><h2 id="decision">No verdict</h2><span id="summary">Run a test to start</span></div></div>
-<div class="card"><small>SCENARIOS BY OUTCOME</small><div id="bars"></div></div>
-<div class="card history"><small>RECENT RUNS</small><select id="history" aria-label="Previous runs"><option>No saved runs</option></select><button id="clear">Clear local history</button></div>
-</section>
-<div class="workspace">
-<section class="card config"><h2>Test setup</h2>
-<fieldset id="settings" disabled>
-<label>Journey<select id="journey"><option value="catalog">Product catalog</option><option value="cart">Shopping cart</option><option value="checkout">Checkout</option><option value="search">Search</option><option value="custom">Custom application</option></select></label>
-<div id="demo"><label>Fault<select id="fault"></select></label><label>Implementation<select id="mode"><option value="robust">Repaired</option><option value="fragile">Original</option></select></label></div>
-<div id="custom" hidden>
-<p>Use a trusted, synthetic test app. External origins must be allowed at startup. Screenshots and steps stay in local history.</p>
-<label>Page URL<input id="url" value="/products"></label>
-<label>Steps · JSON<textarea id="steps" rows="2">[]</textarea></label>
-<button id="discover">Discover requests</button>
-<label>GET endpoint<input id="endpoint" list="requests" value="/api/products"><datalist id="requests"></datalist></label>
-<label>JSON Schema or OpenAPI JSON<input type="file" id="schema" accept=".json"></label>
-<label>Fault<select id="kind"><option value="http">HTTP 500</option><option value="abort">Dropped connection</option><option value="delay">Delay 3 seconds</option><option value="null">Null field</option><option value="omit">Remove field</option><option value="type">Change type</option></select></label>
-<label>Response field<input id="field" list="fields" value="price"><datalist id="fields"></datalist></label>
-<label>Baseline text<input id="before" value="₹1499.00"></label>
-<label>Expected replay text<input id="after" value="Catalog unavailable"></label>
-</div>
-<button id="run">▶ &nbsp; Run scenario</button>
-</fieldset>
-<p id="progress" role="status">Each test runs a baseline and a replay.</p>
-<progress hidden></progress>
-<div id="list"></div>
-</section>
-<section class="card evidence"><div class="row"><h2>Browser evidence</h2><span id="count"></span></div>
-<div id="results" aria-live="polite"><div class="empty"><svg width="112" height="72" viewBox="0 0 112 72" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="100" height="60" rx="6"/><path d="M6 19h100M14 13h4m4 0h4M15 44h22l7-14 11 27 10-20 5 7h26"/></svg><h2>Compare two browser runs</h2><p>Start with a null price. Check whether the catalog stays usable and the purchase button is disabled.</p></div></div>
-<div class="actions"><button id="explain" hidden>Explain evidence</button><button id="export" hidden>↓ Playwright test</button></div><p id="explanation"></p>
-</section></div>
-</main><script src="/app.js"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Resilix · Browser testing</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong
+          ><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M3 26V6h14a7 7 0 0 1 0 14h-4l7 7M9 12h8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+            /></svg
+          >Resilix</strong
+        ><span>Browser testing</span
+        ><a href="/products" target="_blank" rel="noopener">Demo store ↗</a>
+      </nav>
+    </header>
+    <main>
+      <div class="row">
+        <div>
+          <small>WORKSPACE / CHROMIUM</small>
+          <h1>Resilience lab</h1>
+        </div>
+        <div class="actions">
+          <button id="report" disabled>↓ JSON report</button
+          ><button id="suite" disabled>Run all scenarios</button>
+        </div>
+      </div>
+      <section class="metrics">
+        <div class="card score">
+          <div id="ring"><b id="score">—</b></div>
+          <div>
+            <small>PASS RATE</small>
+            <h2 id="decision">No verdict</h2>
+            <span id="summary">Run a test to start</span>
+          </div>
+        </div>
+        <div class="card">
+          <small>SCENARIOS BY OUTCOME</small>
+          <div id="bars"></div>
+        </div>
+        <div class="card history">
+          <small>RECENT RUNS</small
+          ><select id="history" aria-label="Previous runs">
+            <option>No saved runs</option></select
+          ><button id="clear">Clear local history</button>
+        </div>
+      </section>
+      <div class="workspace">
+        <section class="card config">
+          <h2>Test setup</h2>
+          <fieldset id="settings" disabled>
+            <label
+              >Journey<select id="journey">
+                <option value="catalog">Product catalog</option>
+                <option value="cart">Shopping cart</option>
+                <option value="checkout">Checkout</option>
+                <option value="search">Search</option>
+                <option value="custom">Custom application</option>
+              </select></label
+            >
+            <div id="demo">
+              <label>Fault<select id="fault"></select></label
+              ><label
+                >Implementation<select id="mode">
+                  <option value="robust">Repaired</option>
+                  <option value="fragile">Original</option>
+                </select></label
+              >
+            </div>
+            <div id="custom" hidden>
+              <p>
+                Use a trusted, synthetic test app. External origins must be
+                allowed at startup. Screenshots and steps stay in local history.
+              </p>
+              <label>Page URL<input id="url" value="/products" /></label>
+              <label
+                >Steps · JSON<textarea id="steps" rows="2">[]</textarea>
+              </label>
+              <button id="discover">Discover requests</button>
+              <label
+                >GET endpoint<input
+                  id="endpoint"
+                  list="requests"
+                  value="/api/products" /><datalist id="requests"></datalist
+              ></label>
+              <label
+                >JSON Schema or OpenAPI JSON<input
+                  type="file"
+                  id="schema"
+                  accept=".json"
+              /></label>
+              <label
+                >Fault<select id="kind">
+                  <option value="http">HTTP 500</option>
+                  <option value="abort">Dropped connection</option>
+                  <option value="delay">Delay 3 seconds</option>
+                  <option value="null">Null field</option>
+                  <option value="omit">Remove field</option>
+                  <option value="type">Change type</option>
+                </select></label
+              >
+              <label
+                >Response field<input
+                  id="field"
+                  list="fields"
+                  value="price" /><datalist id="fields"></datalist
+              ></label>
+              <label>Baseline text<input id="before" value="₹1499.00" /></label>
+              <label
+                >Expected replay text<input
+                  id="after"
+                  value="Catalog unavailable"
+              /></label>
+            </div>
+            <button id="run">▶ &nbsp; Run scenario</button>
+          </fieldset>
+          <p id="progress" role="status">
+            Each test runs a baseline and a replay.
+          </p>
+          <progress hidden></progress>
+          <div id="list"></div>
+        </section>
+        <section class="card evidence">
+          <div class="row">
+            <h2>Browser evidence</h2>
+            <span id="count"></span>
+          </div>
+          <div id="results" aria-live="polite">
+            <div class="empty">
+              <svg
+                width="112"
+                height="72"
+                viewBox="0 0 112 72"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="6" y="6" width="100" height="60" rx="6" />
+                <path
+                  d="M6 19h100M14 13h4m4 0h4M15 44h22l7-14 11 27 10-20 5 7h26"
+                />
+              </svg>
+              <h2>Compare two browser runs</h2>
+              <p>
+                Start with a null price. Check whether the catalog stays usable
+                and the purchase button is disabled.
+              </p>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="explain" hidden>Explain evidence</button
+            ><button id="export" hidden>↓ Playwright test</button>
+          </div>
+          <p id="explanation"></p>
+        </section>
+      </div>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

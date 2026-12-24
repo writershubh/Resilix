@@ -37,7 +37,7 @@ jobs:
       - name: Verify container from host
         run: |
           docker run -d --name lab -p 127.0.0.1:3000:3000 resilix
-          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:3000/ > /dev/null
+          curl --retry 15 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:3000/ > /dev/null
           curl --max-time 90 -fsS -H 'Content-Type: application/json' -d '{"fault":"price-null"}' http://127.0.0.1:3000/api/run | tail -1 | jq -e '.result.status=="passed" and .result.injected.intercepted==1'
       - if: failure()
         run: docker logs lab
