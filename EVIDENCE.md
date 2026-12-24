@@ -125,3 +125,11 @@ The 24 Node tests included simulated model matches, unknown results, invalid mod
 - The dashboard smoke test counted one suite POST and one catalog API request across the 19 catalog scenarios. The [benchmark](evidence/benchmark.json) caught all six seeded defects and passed 23 repaired scenarios. One exported test passed. No external user trial or production detection rate is claimed.
 - Node coverage for src/sync only measured 95.84% lines, 87.93% branches and 88.89% functions. CI requires at least 85% lines and 75% branches. [Axe](evidence/accessibility.json) reported zero violations across five tested states. Automated scans cover a subset of accessibility requirements.
 - Live synthetic AI verification skipped because OPENAI_API_KEY was unavailable. Mocked responses tested a proposed match, uncertainty, invalid output and outage. The exact model variant and effort were not exposed after resume. The earlier model identifier is retained from the previous session record. No model switching or effort selection is claimed.
+
+### Published release verification · 2026-12-24
+
+Codex, GPT-6 family, exact variant and reasoning effort unavailable on resume. This entry covers Ship and Automate.
+
+- [Main checks](https://github.com/writershubh/Resilix/actions/runs/51594505066) passed for [714580c](https://github.com/writershubh/Resilix/commit/714580c). The [tag workflow](https://github.com/writershubh/Resilix/actions/runs/51594863023) then passed the test, Docker and packaging jobs and published [v0.5.0](https://github.com/writershubh/Resilix/releases/tag/v0.5.0).
+- Downloaded the published ZIP and SHA256SUMS into a fresh temporary directory. Checksum verification passed for `b91054873b8a50a172f15bd99f174022c2d90589ad96f257ed5f331bbb8a6b98`. Extracted the ZIP, ran npm ci and started the packaged server on a free loopback port. The dashboard contained ContractSync. Posting the renamed revision returned verified, three cards and a passing cart check using the installed Chromium.
+- The submitted build is runnable locally. The release archive predates this verification entry. The evidence on main includes the post-release checks.
