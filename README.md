@@ -1,10 +1,14 @@
 # Resilix
 
-A local frontend resilience testing prototype for the GeeksforGeeks Build with Codex challenge. ContractPulse validates API responses and generates field mutations. ChaosUI intercepts browser requests and checks the catalog under injected faults.
+[![Browser and container checks](https://github.com/writershubh/Resilix/actions/workflows/test.yml/badge.svg)](https://github.com/writershubh/Resilix/actions/workflows/test.yml) · [Releases](https://github.com/writershubh/Resilix/releases) · [Codex evidence pack](EVIDENCE.md) · [Design](docs/design.md)
 
-## Run locally
+What happens if a product API returns HTTP 200 with a null price? Resilix changes one response inside Chromium, compares the screen against a working baseline, then exports the check as a Playwright test.
 
-Requires Node.js 22 or newer and npm.
+![Resilix dashboard comparing normal and malformed prices](evidence/dashboard.png)
+
+## Run the app
+
+Use Node.js 22 or newer. Download and extract the [release archive](https://github.com/writershubh/Resilix/releases) or clone this repository. From its root, run
 
 ```sh
 npm ci
@@ -12,45 +16,51 @@ npx playwright install chromium
 npm start
 ```
 
-Open http://127.0.0.1:3000. Select **price is null**, choose **Original implementation**, and run the test. Repeat with **Repaired implementation**. The console shows browser checks, contract status and errors. Download the generated Playwright test or request an evidence explanation. The demo catalog is available at /products.
+Open [the local dashboard](http://127.0.0.1:3000). Linux hosts may need `npx playwright install --with-deps chromium`. The first setup downloads dependencies and Chromium. No API key is required.
 
-The server binds to loopback. Set PORT to change its port. The exported test configuration defaults to port 3000.
-
-## Verify
+For Docker, run these commands from the same directory.
 
 ```sh
-npm test
-npm run test:browser
-npm run test:export
-node test/ui-smoke.js
-npm run evidence
+docker build -t resilix .
+docker run --rm -p 127.0.0.1:3000:3000 resilix
 ```
 
-The browser suite uses local Chromium and checks a crash, a silent wrong-price display, repaired behavior, HTTP failure and dropped connections. The export test runs against the local demo. Evidence capture writes screenshots, Playwright traces and results under evidence/. Open a trace with `npx playwright show-trace evidence/original/injected.zip`.
+The app is a local development tool. Keep it on loopback. Do not expose its unauthenticated browser runner to the internet.
 
-## Contract validation
+## Judge walkthrough
 
-```sh
-npm run validate -- schemas/product.json schemas/example-response.json
-```
+1. In **Product catalog**, select **price is null** and **Original**. Run the scenario. The baseline renders three cards. The replay records a toFixed error and a failed purchase check.
+2. Switch to **Repaired** and rerun. The contract still fails validation. The browser passes because the price fallback is visible and the purchase action is disabled.
+3. Try **Checkout → Rapid double submit** with both versions. The original sends two requests while still showing a successful order. The repaired version sends one. All orders use synthetic local data.
+4. Select **Run all scenarios** for the entire built-in matrix. Filter outcomes by clicking the bars. Inspect the screenshots and request evidence. Change runs using **Recent runs**.
+5. Use **JSON report** to download the current run. **Playwright test** exports the selected finding. Save the file in `exported/` and run `npm run test:export`. A spec pointing at the original defect is expected to fail. Change its demo URL from `mode=fragile` to `mode=robust` to check the repair. The spec needs Ajv and Playwright.
 
-The CLI accepts JSON Schema or a JSON OpenAPI document with a schema pointer as the third argument, such as `#/components/schemas/Product`. Use a response matching the selected schema. Exit codes are 0 for valid, 1 for invalid and 2 for input or schema errors. The dashboard uses the bundled array schema. Field mutations are generated from its required properties and numeric types.
+## What we measured
 
-## Architecture
+The [benchmark](evidence/benchmark.json) exercises six deliberately seeded original defects and 23 scenarios on the repaired demo. All six seeded defects were detected. Five produced no uncaught browser error. All 23 repaired cases passed in this controlled run. These results do not establish detection rates on other applications.
 
-- public/ provides the dashboard and synthetic catalog.
-- src/contracts.js uses Ajv to validate the catalog contract and generate mutations.
-- src/runner.js launches Chromium, observes the baseline, intercepts the replay and evaluates DOM assertions. Missing interception or a failing baseline produces an inconclusive result.
-- src/server.js serves the demo and streams run stages to the dashboard.
-- src/explain.js provides a local explanation by default. With OPENAI_API_KEY set, an explicit explanation request sends only filtered synthetic check names, results and error categories to the OpenAI Responses API. RESILIX_AI_MODEL overrides the default model. The online integration has not been verified with a key.
-- .github/workflows/test.yml configures CI for unit, browser and exported tests.
+| Journey | Injected condition | Required behavior |
+| --- | --- | --- |
+| Catalog | Null, missing or mistyped fields, empty images, HTTP 500, connection loss, delay | Visible cards and safe fallbacks, or an error with retry |
+| Cart | Quoted total changed to ₹1 | Display the line-item sum of ₹2,998 |
+| Checkout | HTTP 500 or rapid second click | No false confirmation and only one request |
+| Search | Older request finishes last | Latest query wins |
 
-## Scope and limitations
+The pass rate is passed divided by passed plus failed, rounded to a whole percent. An invalid baseline, missing interception or unverified response order is inconclusive. Failed checks block the run. Unresolved scenarios prevent a complete verdict. A single passing scenario does not establish full release readiness. Price, cart, checkout and uncaught errors are critical in this demo. Other failed checks are high severity. Silent means failed without an uncaught browser error.
 
-This release targets one controlled catalog journey and Chromium. The original and repaired implementations are deliberately included for demonstration. The browser runner does not yet discover arbitrary applications, import full OpenAPI documents into the dashboard, support multiple concurrent journeys, persist run history in SQLite or simulate request races. The generic schema CLI validates responses independently. Browser checks are specific to the demo and should be extended for other journeys. Run the app locally. The [initial GitHub Actions run](https://github.com/writershubh/Resilix/actions/runs/51564223111) passed.
+## Test a custom application
 
-The original implementation intentionally renders an invalid string price as zero, demonstrating a silent failure. The repaired implementation guards numeric values and disables purchase when the price or stock is invalid. Empty arrays are valid under the bundled schema unless a minimum length is specified.
+See [the application and API guide](docs/guide.md) for setup, schema examples, step syntax, privacy and limitations. Only use authorized synthetic environments and trusted schemas. Keep secrets out of steps and screenshots.
 
-## Evidence
+## Reproduce the evidence
 
-See EVIDENCE.md and evidence/results.json for measured local outcomes. Generate traces locally with `npm run evidence`.
+| Command | Verification |
+| --- | --- |
+| `npm test` | Schema constraints, configuration and mocked explanation responses |
+| `npm run test:browser` | Browser checks, hidden card regression and second-origin fixture |
+| `npm run test:ui` | Dashboard, history, report, custom scenario and mobile width |
+| `npm run test:export` | Exported Playwright spec |
+| `npm run benchmark` | Recreate the seeded defect matrix and custom controls |
+| `npm run evidence` | Refresh original and repaired screenshots, results and local traces |
+
+Open a trace with `npx playwright show-trace evidence/original/injected.zip`. Generated traces stay local. The [workflow](.github/workflows/test.yml) checks a fresh checkout and a Docker image, then packages matching version tags after both jobs pass.

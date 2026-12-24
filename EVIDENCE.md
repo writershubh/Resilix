@@ -40,3 +40,22 @@ The request was to implement the recommended improvements and publish the eviden
 | Build and review | Codex exercised the dashboard in Chromium, inspected the captured layout and shortened clipped history labels. Added an explicit hidden-card test after the review of 0.1. | [Dashboard](evidence/dashboard.png) and [UI smoke test](test/ui-smoke.js). Report content, history after reload, discovery, schema upload, custom replay and 390 px layout passed. The hidden-card baseline is now inconclusive. |
 | Automate | Codex configured separate clean Ubuntu and container checks and a tag-triggered release job that requires both. This allows verification without a local Docker installation. | [Workflow](.github/workflows/test.yml) builds the image, runs a host-to-container browser replay and packages a ZIP with SHA-256 checksum. |
 | Test and review | Codex ran an independent second-origin quote fixture with fill and click instructions. It verified a contract violation and correct fallback. [First container run](https://github.com/writershubh/Resilix/actions/runs/51565840683) hit a reset on its initial readiness request. | Three browser tests passed locally. Changed the startup probe to retry connection resets for a bounded interval. The actual replay remains a single assertion. |
+| Document | Turn the measured before-and-after result into a walkthrough. Include request formats, score semantics, privacy boundaries, setup and troubleshooting. | [Quick start](README.md#judge-walkthrough) and [application guide](docs/guide.md) |
+
+### Commit trail
+
+| Revision | Review focus |
+| --- | --- |
+| [74d342c](https://github.com/writershubh/Resilix/commit/74d342c) | Problem definition, validation plan and scope |
+| [c5c1c6b](https://github.com/writershubh/Resilix/commit/c5c1c6b) | Shared assertions and measured failures |
+| [89fde60](https://github.com/writershubh/Resilix/commit/89fde60) | Evidence dashboard, browser storage and visible-card regression |
+| [564f172](https://github.com/writershubh/Resilix/commit/564f172) | Release gates and image build |
+| [3424da0](https://github.com/writershubh/Resilix/commit/3424da0) | Independent fixture, review and Docker readiness fix |
+
+### How Codex was used
+
+The same session retained context across the runner, UI and workflow. The user asked for the recommended improvements, ongoing evidence updates and publication. Codex used document review and reference research for design, repository edits for implementation, command execution for repeatable checks, screenshot inspection for UI review and GitHub CLI logs for build diagnosis. No generative model assigned the benchmark verdicts. The strongest evidence is the reproducible failing fixture paired with the repaired assertion. User interview results, competition scores and live model output are not inferred from the benchmark.
+
+### Ship
+
+[Clean Ubuntu checkout and Docker verification](https://github.com/writershubh/Resilix/actions/runs/51566178519) both passed after the readiness fix. This included a real Chromium replay inside the non-root container, the full benchmark and dashboard checks. The release workflow repeats both gates for a matching tag. See [release artifacts](https://github.com/writershubh/Resilix/releases) and [release instructions](docs/release.md).

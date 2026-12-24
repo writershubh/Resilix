@@ -1,0 +1,63 @@
+# Application and API guide
+
+## A reproducible first run
+
+Select **Custom application**. Leave the page at `/products` and steps at `[]`. Discover requests and choose `/api/products`. Upload [product.json](../schemas/product.json), select **Null field**, and use `price`. Enter `₹1499.00` for the baseline and `Price unavailable` for the replay. Run the scenario. The expected result is a passing journey with a contract violation at the first product's price.
+
+For another test origin, start a local server with an explicit allowlist. Substitute the actual trusted test origin, including its port.
+
+```sh
+RESILIX_ORIGINS=http://127.0.0.1:4173 npm start
+```
+
+Use comma-separated origins without trailing slashes. Use a clean application page URL without credentials, query parameters or fragments. Docker's loopback refers to the container. For another local application prefer the native setup.
+
+The runner observes fetch and XHR requests from the page and deduplicates by method and path. It strips the query string. Custom journeys are designed for same-origin GET APIs. Browser routing blocks non-read requests in custom mode, cross-origin resources and WebSockets. This is a testing policy, not a security boundary. Use isolated, trusted applications. Do not rely on it to contain malicious pages or schemas. Cross-origin assets, authentication, redirects and background polling can interfere with results.
+
+## Steps and expectations
+
+Use at most six actions, each with a Playwright locator string. The separate test fixture in [browser.test.js](../test/browser.test.js) uses this sequence.
+
+```json
+[
+  {"action":"fill","selector":"input","value":"demo"},
+  {"action":"click","selector":"button"}
+]
+```
+
+Specify exact visible baseline and replay text. Choose a distinctive element that changes with the response. A generic title can pass even if another part of the screen breaks. The runner verifies visibility and uncaught errors. It cannot infer all business rules. A three-second delay checks eventual recovery, without a separate spinner deadline assertion.
+
+## Contracts
+
+Upload a trusted JSON Schema or an OpenAPI JSON document up to 240 KB. OpenAPI import reads the selected literal path's GET 200 application/json schema and simple local references. Change the endpoint and select a field from the suggestions. Property mutations target a top-level object or the first object in an array. Nested pointers, path templates, external references, recursive models, YAML and the full OpenAPI dialect are outside this version. An absent field or unchanged mutation is inconclusive. JSON Schema validation uses Ajv. Optional missing fields may still be valid.
+
+For a standalone validation run
+
+```sh
+npm run validate -- schemas/product.json schemas/example-response.json
+```
+
+A third argument such as `'#/components/schemas/Product'` selects a schema from a JSON document. Supply a matching response. Exit codes are 0 for valid, 1 for invalid and 2 for malformed input or configuration.
+
+## Service interface
+
+The default service is http://127.0.0.1:3000. Set PORT to change it. The bundled Playwright configuration assumes port 3000.
+
+| Method and path | Input | Output |
+| --- | --- | --- |
+| GET /api/faults | None | Built-in scenario IDs and journeys |
+| POST /api/discover | JSON with custom.url and custom.steps | Unique observed request names |
+| POST /api/run | JSON with fault and mode, or a custom object | Newline-delimited JSON stages followed by result or error |
+| POST /api/explain | Built-in fault, status and injected checks/errors | Explanation source and text |
+
+```sh
+curl -sS -H 'Content-Type: application/json' -d '{"fault":"search-race","mode":"fragile"}' http://127.0.0.1:3000/api/run
+```
+
+The custom object contains url, steps, endpoint, before, after and kind. Use http, abort, delay, null, omit or type. Data mutations also need field and doc, the parsed contract.
+
+## Data handling and optional explanations
+
+The latest ten runs are saved in this browser's IndexedDB, subject to storage quota. Clear them with **Clear local history**. Reports include screenshots and generated code containing the application URL, step values, schema and assertions. Review before sharing. Clear downloaded copies separately.
+
+**Explain evidence** uses deterministic local guidance by default. If the server has OPENAI_API_KEY, clicking the button for a demo finding sends the built-in scenario ID, outcome, allowlisted check names and booleans, and coarse error categories to the OpenAI Responses API. RESILIX_AI_MODEL overrides the default model. Network calls may incur costs. Custom journeys have no AI button. Browser assertions always determine the verdict. The adapter was tested with simulated responses. A live model response has not been verified.
