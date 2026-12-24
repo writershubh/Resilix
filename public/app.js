@@ -300,7 +300,8 @@ function actions() {
       : "Saved";
   $("closeRun").disabled = writing;
   $("run").disabled = writing;
-  $("tryExample").disabled = busy || writing || $("settings").disabled;
+  $("tryVideo").disabled = $("tryExample").disabled =
+    busy || writing || $("settings").disabled;
   $("suite").disabled = busy || writing || $("journey").value === "custom";
   $("saveState").textContent = unsaved()
     ? "Unsaved run"
@@ -612,30 +613,61 @@ $("explain").onclick = async () => {
   $("progress").textContent = e.message;
 });
 
-function applyTheme(dark) {
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
-  $("theme").title = label;
-  $("theme").setAttribute("aria-label", label);
-}
-let preference;
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+const themeButtons = [...$("themeOptions").querySelectorAll("button")];
+let preference = "device";
 try {
-  preference = localStorage.getItem("resilix-theme");
+  const saved = localStorage.getItem("resilix-theme");
+  if (themeButtons.some((b) => b.dataset.choice === saved)) preference = saved;
 } catch {}
-applyTheme(
-  preference
-    ? preference === "dark"
-    : matchMedia("(prefers-color-scheme: dark)").matches,
-);
-$("theme").onclick = () => {
-  applyTheme(document.documentElement.dataset.theme !== "dark");
-  try {
-    localStorage.setItem(
-      "resilix-theme",
-      document.documentElement.dataset.theme,
-    );
-  } catch {}
-};
+function applyTheme() {
+  const dark =
+    preference === "dark" || (preference === "device" && systemTheme.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  for (const button of themeButtons) {
+    const active = button.dataset.choice === preference;
+    button.setAttribute("aria-pressed", String(active));
+    if (active) $("theme").title = "Theme · " + button.textContent.trim();
+  }
+}
+function themeMenu(open) {
+  $("themeOptions").hidden = !open;
+  $("theme").setAttribute("aria-expanded", String(open));
+  if (open) themeButtons.find((b) => b.dataset.choice === preference).focus();
+}
+$("theme").onclick = () => themeMenu($("themeOptions").hidden);
+for (const button of themeButtons) {
+  button.onclick = () => {
+    preference = button.dataset.choice;
+    try {
+      localStorage.setItem("resilix-theme", preference);
+    } catch {}
+    applyTheme();
+    themeMenu(false);
+    $("theme").focus();
+  };
+}
+document.addEventListener("keydown", (e) => {
+  if ($("themeOptions").hidden) return;
+  if (e.key === "Escape") {
+    themeMenu(false);
+    $("theme").focus();
+  }
+  if (["ArrowUp", "ArrowDown"].includes(e.key)) {
+    e.preventDefault();
+    const i = themeButtons.indexOf(document.activeElement);
+    themeButtons[
+      (i + (e.key === "ArrowDown" ? 1 : -1) + themeButtons.length) %
+        themeButtons.length
+    ].focus();
+  }
+});
+for (const event of ["pointerdown", "focusin"])
+  document.addEventListener(event, (e) => {
+    if (!e.target.closest(".theme-picker")) themeMenu(false);
+  });
+systemTheme.addEventListener("change", applyTheme);
+applyTheme();
 
 function routePage() {
   const guide = location.hash === "#about";
@@ -644,7 +676,9 @@ function routePage() {
   $("aboutLink").textContent = guide ? "Lab" : "About";
   $("aboutLink").href = guide ? "#lab" : "#about";
   document.title = guide ? "About Resilix" : "Resilix · Browser testing";
-  window.scrollTo(0, 0);
+  if (guide) $("demoVideo").pause();
+  if (location.hash === "#walkthrough") $("walkthrough").scrollIntoView();
+  else window.scrollTo(0, 0);
 }
 $("home").onclick = (event) => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -861,4 +895,11 @@ $("tryExample").onclick = () => {
       : "smooth",
   });
   $("fault").focus({ preventScroll: true });
+};
+
+$("tryVideo").onclick = () => {
+  $("demoVideo").pause();
+  document.querySelector('[data-id="price-null"]').click();
+  $("mode").value = "fragile";
+  $("tryExample").click();
 };

@@ -190,6 +190,41 @@ function createServer() {
         );
       }
     }
+    if (
+      url.pathname === "/walkthrough.webm" ||
+      url.pathname === "/walkthrough.jpg"
+    ) {
+      const video = url.pathname.endsWith(".webm");
+      const file = path.join(
+        __dirname,
+        "../public",
+        video ? "walkthrough.webm" : "walkthrough.jpg",
+      );
+      const size = fs.statSync(file, { throwIfNoEntry: false })?.size;
+      if (!size) return send(404, "text/plain", "Recording unavailable");
+      let start = 0,
+        end = size - 1;
+      res.setHeader("Accept-Ranges", "bytes");
+      if (req.headers.range) {
+        const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
+        start = match ? Number(match[1]) : size;
+        if (match?.[2]) end = Math.min(end, Number(match[2]));
+        if (start > end) {
+          res.setHeader("Content-Range", "bytes */" + size);
+          return send(416, "text/plain", "Invalid byte range");
+        }
+        res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+      }
+      res.writeHead(req.headers.range ? 206 : 200, {
+        "Content-Type": video ? "video/webm" : "image/jpeg",
+        "Content-Length": end - start + 1,
+      });
+      if (req.method === "HEAD") return res.end();
+      const stream = fs.createReadStream(file, { start, end });
+      stream.on("error", () => res.destroy());
+      res.on("close", () => stream.destroy());
+      return stream.pipe(res);
+    }
     const files = {
       "/shop": "shop.html",
       "/shop.js": "shop.js",

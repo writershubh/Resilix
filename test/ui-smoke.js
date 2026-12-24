@@ -68,6 +68,26 @@ const server = createServer().listen(0, "127.0.0.1", async () => {
       );
     }
     await page.screenshot({ path: "evidence/landing.png", fullPage: true });
+    await page.click("#watch");
+    await page.waitForURL("**/#walkthrough");
+    const video = page.locator("#demoVideo");
+    assert.ok(await video.isVisible());
+    await video.evaluate((v) => v.play());
+    await page.waitForFunction(
+      () => document.querySelector("video").currentTime > 0.15,
+    );
+    const duration = await video.evaluate((v) => {
+      v.pause();
+      v.currentTime = 10;
+      return v.duration;
+    });
+    console.log("Walkthrough duration", duration);
+    assert.ok(duration > 20 && Number.isFinite(duration));
+    await page.waitForFunction(() => !document.querySelector("video").seeking);
+    await page.click("#tryVideo");
+    assert.equal(await page.inputValue("#mode"), "fragile");
+    assert.equal(await page.inputValue("#fault"), "price-null");
+    await page.selectOption("#mode", "robust");
     for (const id of ["checkout-error", "search-race", "price-null"]) {
       await page.click('[data-id="' + id + '"]');
       await page.click("#tryExample");
@@ -146,14 +166,38 @@ const server = createServer().listen(0, "127.0.0.1", async () => {
     await page.selectOption("#journey", "catalog");
     assert.equal(await page.locator("#fault option").count(), 19);
     assert.ok(await page.locator("footer").isVisible());
-    const theme = await page.locator("html").getAttribute("data-theme");
+    const theme = () => page.locator("html").getAttribute("data-theme");
     await page.click("#theme");
+    assert.deepEqual(
+      await page
+        .locator("#themeOptions button")
+        .allTextContents()
+        .then((values) => values.map((v) => v.trim())),
+      ["Light", "Dark", "Device settings"],
+    );
+    await page.keyboard.press("Escape");
+    assert.ok(await page.isHidden("#themeOptions"));
+    for (const choice of ["dark", "light", "device"]) {
+      await page.click("#theme");
+      await page.click('[data-choice="' + choice + '"]');
+      for (const colorScheme of ["light", "dark"]) {
+        await page.emulateMedia({ colorScheme });
+        await page.waitForFunction(
+          (expected) => document.documentElement.dataset.theme === expected,
+          choice === "device" ? colorScheme : choice,
+        );
+      }
+    }
     await page.reload();
     await page.waitForSelector("#suite:enabled");
-    assert.notEqual(
-      await page.locator("html").getAttribute("data-theme"),
-      theme,
+    assert.equal(await theme(), "dark");
+    await page.click("#theme");
+    assert.equal(
+      await page.getAttribute('[data-choice="device"]', "aria-pressed"),
+      "true",
     );
+    await page.click("#labTitle");
+    assert.ok(await page.isHidden("#themeOptions"));
     const hits = {};
     server.on("request", (req) => {
       hits[req.url] = (hits[req.url] || 0) + 1;

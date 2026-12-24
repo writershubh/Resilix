@@ -29,6 +29,8 @@ The app is a local development tool. Keep it on loopback. Do not expose its unau
 
 ## First visit
 
+[Watch the 29-second demo locally](http://127.0.0.1:3000/#walkthrough) or [download the silent walkthrough](public/walkthrough.webm). It uses the synthetic catalog to show the null-price crash, repair and verification. To refresh the video and poster with Chromium installed, run `node scripts/record-demo.js`.
+
 Open [About](http://127.0.0.1:3000/#about) from the dashboard for the product walkthrough, system design and technology guide. You can switch back without losing the current run.
 
 Choose **Save run** to keep the full report in this browser, then reopen it under **Saved runs**. **Close run** asks what to do with an unsaved scan. JSON downloads remain independent of browser history.

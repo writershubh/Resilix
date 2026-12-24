@@ -91,3 +91,9 @@ The revised introduction leads with the project goal and distinguishes automatic
 ### Interactive landing page · 2026-12-24
 
 Codex implemented three selectable fault previews and a shortcut to configure each scenario. The [landing page](evidence/landing.png) places the pass rate above setup and the two remaining metrics above evidence. Chromium checked column edges and equal panel heights at 800, 1024, 1280 and 1440 pixels, plus horizontal fit at 390 pixels. The UI suite also exercised the home link, setup with two incomplete history records, and saving and reopening a valid run. Incomplete entries are skipped for display without clearing the underlying history.
+
+### Appearance and walkthrough · 2026-12-24
+
+Codex recorded the original and repaired null-price journeys in a clean local Playwright context using [the recording script](scripts/record-demo.js). The [silent walkthrough](public/walkthrough.webm) uses on-screen instructions. Chromium verified playback at 1280 × 720 for a file duration of 29.24 seconds, seeking, and loading the example into setup.
+
+The theme menu was checked visually and tested with emulated light and dark device preferences. Explicit choices stayed fixed and Device settings followed changes and persisted across reload. The dashboard suite, three browser tests and 22 Node tests passed.

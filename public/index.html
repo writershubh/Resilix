@@ -22,26 +22,58 @@
           ></a
         ><span>Browser testing</span><a id="aboutLink" href="#about">About</a>
         <a href="/products" target="_blank" rel="noopener">Demo store ↗</a>
-        <button id="theme" aria-label="Switch to dark mode">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            aria-hidden="true"
+        <div class="theme-picker">
+          <button
+            id="theme"
+            aria-label="Choose theme"
+            aria-expanded="false"
+            aria-controls="themeOptions"
           >
-            <path id="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
-            <g id="sun">
-              <circle cx="12" cy="12" r="4" />
-              <path
-                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
-              />
-            </g>
-          </svg>
-        </button>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <g id="moon">
+                <path
+                  id="moonGlyph"
+                  d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"
+                />
+              </g>
+              <g id="sun">
+                <g id="sunGlyph">
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                  />
+                </g>
+              </g>
+            </svg>
+          </button>
+          <div id="themeOptions" role="group" aria-label="Appearance" hidden>
+            <button data-choice="light" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#sunGlyph" /></svg
+              >Light
+            </button>
+            <button data-choice="dark" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#moonGlyph" /></svg
+              >Dark
+            </button>
+            <button data-choice="device" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="14" rx="2" />
+                <path d="M12 18v3m-4 0h8" /></svg
+              >Device settings
+            </button>
+          </div>
+        </div>
       </nav>
     </header>
     <main id="lab">
@@ -58,7 +90,8 @@
           </p>
           <div class="intro-links">
             <button id="tryExample" disabled>Try in the lab ↓</button>
-            <a href="#about">How it works →</a>
+            <a href="#about">How it works →</a
+            ><a id="watch" href="#walkthrough">▷ Watch demo</a>
           </div>
         </div>
         <div class="preview">
@@ -296,6 +329,35 @@
           </div>
           <div id="members"></div>
         </section>
+      </section>
+      <section id="walkthrough" class="card" aria-labelledby="demoTitle">
+        <div>
+          <small>PRODUCT WALKTHROUGH</small>
+          <h2 id="demoTitle">From a broken price to a verified fix</h2>
+          <p>
+            Watch Resilix test a demo store when the API returns a null price.
+            The original catalog crashes. The repaired version keeps products
+            visible and disables the purchase button.
+          </p>
+          <ol>
+            <li>Inject the fault in the original catalog.</li>
+            <li>Compare the baseline and replay.</li>
+            <li>Rerun the test on the repaired catalog.</li>
+          </ol>
+          <button id="tryVideo">Try this scenario ↑</button>
+        </div>
+        <video
+          id="demoVideo"
+          controls
+          muted
+          playsinline
+          preload="none"
+          poster="/walkthrough.jpg"
+          aria-label="Resilix null price walkthrough with on-screen explanations"
+        >
+          <source src="/walkthrough.webm" type="video/webm" />
+          <a href="/walkthrough.webm">Download the walkthrough</a>
+        </video>
       </section>
     </main>
     <main id="about" hidden>

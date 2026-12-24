@@ -68,7 +68,7 @@ Runs stay in memory until you select **Save run** or **Save and close**. Saved r
 
 The demo store is the synthetic catalog exercised by the runner. Add products, adjust quantities or decrease to zero to remove an item. This tab's cart survives reloads and stays separate from automated test contexts. The checkout and cart fault tests use dedicated fixtures. No payments are processed.
 
-Use the header icon to override the system theme. Select a screenshot for a larger view. If a saved result predates screenshot capture, rerun the scenario to collect new evidence. After updating the source, restart the Node process and reload the dashboard together. An older server can serve new UI files while still running an outdated API.
+Open the header theme icon to select Light, Dark or Device settings. Device settings follows system changes immediately. Your choice is saved in this browser. Select a screenshot for a larger view. If a saved result predates screenshot capture, rerun the scenario to collect new evidence. After updating the source, restart the Node process and reload the dashboard together. An older server can serve new UI files while still running an outdated API.
 
 
 ## Read the charts
