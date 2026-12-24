@@ -1,5 +1,11 @@
 const {test,expect}=require('@playwright/test');
-async function observe(page, config, inject, discover = false) {
+async function observe(
+  page,
+  config,
+  inject,
+  discover = false,
+  recordings = new Map(),
+) {
   const { fault: f, url, steps = [], schema } = config;
   const origin = new URL(url).origin;
   const validate = schema
@@ -53,8 +59,25 @@ async function observe(page, config, inject, discover = false) {
         intercepted++;
         return;
       }
-      const response = await route.fetch({ maxRedirects: 0, timeout: 6000 });
-      if (!response.ok()) invalidSource = true;
+      // Record synthetic responses per run. Never cache another application's traffic.
+      const key = req.method() + " " + req.url();
+      let response;
+      if (!custom && inject) {
+        response = recordings.get(key);
+        if (!response) throw Error("Unrecorded request");
+      } else {
+        const source = await route.fetch({ maxRedirects: 0, timeout: 6000 });
+        if (!source.ok()) invalidSource = true;
+        if (custom) response = { response: source };
+        else {
+          response = {
+            status: source.status(),
+            contentType: "application/json",
+            body: await source.text(),
+          };
+          recordings.set(key, response);
+        }
+      }
       if (inject && f.kind === "delay")
         await new Promise((r) => setTimeout(r, 3000));
       if (inject && f.kind === "double")
@@ -66,7 +89,9 @@ async function observe(page, config, inject, discover = false) {
         arrival.push(term);
       }
       if (validate || f.kind === "total") {
-        const json = await response.json();
+        const json = custom
+          ? await response.response.json()
+          : JSON.parse(response.body);
         if (validate && !validate(json)) invalidSource = true;
         if (inject) {
           const obj = Array.isArray(json) ? json[0] : json;
@@ -94,8 +119,12 @@ async function observe(page, config, inject, discover = false) {
               rule: e.keyword,
             })),
           };
-        await route.fulfill({ response, json });
-      } else await route.fulfill({ response });
+        await route.fulfill(
+          custom
+            ? { response: response.response, json }
+            : { status: response.status, json },
+        );
+      } else await route.fulfill(response);
       if (inject) intercepted++;
     } catch {
       issue = "Response could not be replayed";
@@ -242,10 +271,11 @@ test('Resilix regression', async ({browser,baseURL})=>{
   test.setTimeout(90000);
   const config={"fault":{"id":"price-null","label":"price is null","family":"Data","field":"price","kind":"null","journey":"catalog","endpoint":"/api/products"},"mode":"robust","url":"/products?mode=robust&journey=catalog","schema":{"type":"array","minItems":1,"items":{"type":"object","required":["id","title","price","stock","images","rating"],"properties":{"id":{"type":"integer"},"title":{"type":"string"},"price":{"type":"number","minimum":0},"stock":{"type":"integer","minimum":0},"images":{"type":"array","items":{"type":"string"}},"rating":{"type":"object","required":["average","count"],"properties":{"average":{"type":"number"},"count":{"type":"integer"}}}}}}};
   config.url=new URL(config.url,baseURL).href;
+  const recordings=new Map();
   for(const inject of [false,true]){
     const context=await browser.newContext({serviceWorkers:'block'});
     try{
-      const result=await observe(await context.newPage(),config,inject);
+      const result=await observe(await context.newPage(),config,inject,false,recordings);
       expect(result.issue).toBe('');
       expect(result.passed,JSON.stringify(result.checks)).toBe(true);
     }finally{await context.close()}

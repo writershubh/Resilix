@@ -346,3 +346,143 @@ progress {
     padding: 36px 0;
   }
 }
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  width: 100%;
+  margin: 0 auto;
+  flex: 1;
+}
+footer {
+  border-top: 1px solid #cedde1;
+  color: #506975;
+}
+footer div {
+  max-width: 1360px;
+  margin: auto;
+  padding: 22px 4%;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  font-size: 13px;
+}
+footer strong {
+  font-size: 16px;
+}
+footer a {
+  color: #106853;
+  font-weight: 600;
+}
+footer a + a {
+  margin: 0;
+}
+a:hover {
+  text-decoration: underline;
+}
+#theme {
+  display: grid;
+  place-items: center;
+  background: #24464f;
+  border: 1px solid #52757b;
+  padding: 8px;
+}
+#theme:hover {
+  background: #315b66;
+}
+#theme svg {
+  color: #cdfff1;
+}
+#sun,
+[data-theme="dark"] #moon {
+  display: none;
+}
+[data-theme="dark"] #sun {
+  display: block;
+}
+.zoom {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: zoom-in;
+  width: 100%;
+}
+.zoom img,
+#large {
+  height: auto;
+  object-fit: contain;
+}
+#viewer {
+  width: min(94vw, 920px);
+  max-height: 92vh;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+}
+#viewer form {
+  text-align: right;
+  position: sticky;
+  top: 0;
+}
+#viewer::backdrop {
+  background: #06161dc9;
+}
+.unavailable {
+  padding: 16px;
+  border: 1px dashed #849daa;
+  border-radius: 8px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+[data-theme="dark"] body {
+  background: #0b161d;
+  color: #e2ecf0;
+}
+[data-theme="dark"] :is(.card, #score, dialog) {
+  background: #14252e;
+  color: #e2ecf0;
+  border-color: #304550;
+}
+[data-theme="dark"]
+  :is(p, small, .score span, #count, figcaption, footer, #clear) {
+  color: #acc3ce;
+}
+[data-theme="dark"] :is(button, input, textarea, select, pre, .bar i) {
+  background: #0f1d25;
+  color: #deecf2;
+  border-color: #3a5361;
+}
+[data-theme="dark"] button:is(:hover, .active):not(:disabled) {
+  background: #1b4745;
+  border-color: #55bda7;
+}
+[data-theme="dark"] :is(.passed, a) {
+  color: #75e3c6;
+}
+[data-theme="dark"] .failed {
+  color: #ff9d96;
+}
+[data-theme="dark"] .inconclusive {
+  color: #ffd287;
+}
+[data-theme="dark"] :is(footer, .check) {
+  border-color: #32444c;
+}
+[data-theme="dark"] #ring {
+  background: conic-gradient(#28c99d var(--rate, 0%), #344851 0);
+}
+@media (max-width: 580px) {
+  footer span {
+    display: none;
+  }
+  nav,
+  footer div {
+    gap: 10px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+}

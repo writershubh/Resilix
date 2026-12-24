@@ -37,6 +37,7 @@ function createServer() {
       res.writeHead(400);
       return res.end();
     }
+    res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Frame-Options", "DENY");
     const send = (status, type, body) => {
       res.writeHead(status, { "content-type": type });
@@ -148,7 +149,9 @@ function createServer() {
       }
       try {
         const discover = url.pathname === "/api/discover";
-        const config = configure(JSON.parse(body), base, discover);
+        const input = JSON.parse(body);
+        const suite = !discover && input.suite === true;
+        const config = suite ? null : configure(input, base, discover);
         const { execute } = require("./runner");
         if (discover)
           return send(
@@ -162,8 +165,19 @@ function createServer() {
         });
         const emit = (x) => res.write(JSON.stringify(x) + "\n");
         try {
-          const result = await execute(config, (stage) => emit({ stage }));
-          emit({ result });
+          if (suite) {
+            const configs = faults.map((f) =>
+              configure({ fault: f.id, mode: input.mode }, base),
+            );
+            await require("./runner").runSuite(
+              configs,
+              emit,
+              () => res.destroyed,
+            );
+          } else {
+            const result = await execute(config, (stage) => emit({ stage }));
+            emit({ result });
+          }
         } catch (e) {
           emit({ error: e.message });
         }

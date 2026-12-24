@@ -33,7 +33,8 @@ function configure() {
     $("fault"),
     faults.filter((f) => f.journey === journey).map((f) => [f.id, f.label]),
   );
-  if (journey === "catalog") $("fault").value = "price-null";
+  if (journey === "catalog" && faults.some((f) => f.id === "price-null"))
+    $("fault").value = "price-null";
 }
 $("journey").onchange = configure;
 function toggle(value) {
@@ -127,12 +128,12 @@ function show(r) {
   $("explanation").textContent = "";
   $("explain").hidden = !r.injected || r.mode === "custom";
   $("export").hidden = !r.test;
-  $("count").textContent = r.fault.journey + " / " + r.mode;
+  $("count").textContent = (r.fault.journey || "catalog") + " / " + r.mode;
   add(
     area,
     "h3",
     r.status.toUpperCase() +
-      (r.severity !== "none" ? " · " + r.severity : "") +
+      (r.severity && r.severity !== "none" ? " · " + r.severity : "") +
       (r.silent ? " · silent failure" : ""),
     r.status,
   );
@@ -150,7 +151,29 @@ function show(r) {
         " · " +
         (data.issue ? "Unverified" : data.passed ? "Passed" : "Failed"),
     );
-    const img = add(figure, "img", "");
+    const unavailable = () =>
+      add(
+        figure,
+        "p",
+        "No screenshot saved. Run this scenario again.",
+        "unavailable",
+      );
+    if (!data.image) {
+      unavailable();
+      continue;
+    }
+    const zoom = add(figure, "button", "", "zoom");
+    zoom.setAttribute("aria-label", "Enlarge " + key + " screenshot");
+    const img = add(zoom, "img", "");
+    img.onerror = () => {
+      zoom.remove();
+      unavailable();
+    };
+    zoom.onclick = () => {
+      $("large").src = img.src;
+      $("large").alt = img.alt;
+      $("viewer").showModal();
+    };
     img.src = "data:image/jpeg;base64," + data.image;
     img.alt = key + " browser screenshot";
   }
@@ -268,7 +291,7 @@ function historyOptions() {
         " · " +
         r.mode +
         " · " +
-        (r.suite ? "Suite" : r.rows[0].fault.journey),
+        (r.suite ? "Suite" : r.rows[0].fault.journey || "catalog"),
     ]),
   );
 }
@@ -295,12 +318,11 @@ $("clear").onclick = () => {
     location.reload();
   }
 };
-async function replay(input, prefix) {
+async function replay(input, receive) {
   const stream = (await post("run", input)).body.pipeThrough(
     new TextDecoderStream(),
   );
-  let buffer = "",
-    result;
+  let buffer = "";
   for await (const chunk of stream) {
     buffer += chunk;
     const lines = buffer.split("\n");
@@ -308,12 +330,20 @@ async function replay(input, prefix) {
     for (const line of lines) {
       const m = JSON.parse(line);
       if (m.error) throw Error(m.error);
-      if (m.stage) $("progress").textContent = prefix + m.stage + "…";
-      if (m.result) result = m.result;
+      if (m.stage)
+        $("progress").textContent =
+          current.rows.length +
+          1 +
+          " / " +
+          current.total +
+          " · " +
+          m.stage +
+          "…";
+      if (m.result) receive(m.result);
     }
   }
-  if (!result) throw Error("Run ended without a result");
-  return result;
+  if (current.rows.length !== current.total)
+    throw Error("Incomplete run. Please retry.");
 }
 async function start(suite) {
   if (busy) return;
@@ -323,6 +353,10 @@ async function start(suite) {
     : mode === "custom"
       ? [{ id: "custom", journey: "custom", label: "Custom journey" }]
       : faults.filter((f) => f.id === $("fault").value);
+  if (!queue.length) {
+    $("progress").textContent = "Select a fault before running.";
+    return;
+  }
   toggle(true);
   filter = "";
   current = {
@@ -339,33 +373,33 @@ async function start(suite) {
   $("results").textContent = "Waiting for Chromium…";
   $("export").hidden = $("explain").hidden = true;
   $("explanation").textContent = "";
-  for (const fault of queue) {
-    let r;
-    try {
-      r = await replay(
-        { mode, fault: fault.id, custom: mode === "custom" ? custom() : null },
-        current.rows.length + 1 + " / " + queue.length + " · ",
-      );
-    } catch (e) {
-      r = {
+  try {
+    await replay(
+      {
         mode,
-        fault,
-        status: "inconclusive",
-        severity: "none",
-        explanation: e.message,
-      };
-    }
-    current.rows.push(r);
-    progress.value = current.rows.length;
-    show(r);
+        suite,
+        fault: queue[0].id,
+        custom: mode === "custom" ? custom() : null,
+      },
+      (r) => {
+        current.rows.push(r);
+        progress.value = current.rows.length;
+        show(r);
+        draw();
+      },
+    );
+    runs = [current, ...runs].slice(0, 10);
+    save();
+    historyOptions();
+    restore(current);
+    $("progress").textContent = "Finished · " + new Date().toLocaleTimeString();
+  } catch (error) {
+    $("progress").textContent = error.message;
+    if (!current.rows.length) $("results").textContent = "No results received.";
+  } finally {
+    toggle(false);
     draw();
   }
-  runs = [current, ...runs].slice(0, 10);
-  save();
-  historyOptions();
-  toggle(false);
-  restore(current);
-  $("progress").textContent = "Finished · " + new Date().toLocaleTimeString();
 }
 $("run").onclick = () => start(false);
 $("suite").onclick = () => start(true);
@@ -394,7 +428,14 @@ $("explain").onclick = async () => {
   }
 };
 (async () => {
-  faults = await (await fetch("/api/faults")).json();
+  const response = await fetch("/api/faults", { cache: "no-store" });
+  faults = await response.json();
+  if (!faults.length || faults.some((f) => !f.journey)) {
+    options($("fault"), [["", "Restart required"]]);
+    throw Error(
+      "This server is outdated. Restart npm start, then reload the dashboard.",
+    );
+  }
   current = { rows: [], total: 0 };
   draw();
   try {
@@ -426,3 +467,28 @@ $("explain").onclick = async () => {
 })().catch((e) => {
   $("progress").textContent = e.message;
 });
+
+function applyTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  $("theme").title = label;
+  $("theme").setAttribute("aria-label", label);
+}
+let preference;
+try {
+  preference = localStorage.getItem("resilix-theme");
+} catch {}
+applyTheme(
+  preference
+    ? preference === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches,
+);
+$("theme").onclick = () => {
+  applyTheme(document.documentElement.dataset.theme !== "dark");
+  try {
+    localStorage.setItem(
+      "resilix-theme",
+      document.documentElement.dataset.theme,
+    );
+  } catch {}
+};

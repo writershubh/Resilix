@@ -61,3 +61,11 @@ The custom object contains url, steps, endpoint, before, after and kind. Use htt
 The latest ten runs are saved in this browser's IndexedDB, subject to storage quota. Clear them with **Clear local history**. Reports include screenshots and generated code containing the application URL, step values, schema and assertions. Review before sharing. Clear downloaded copies separately.
 
 **Explain evidence** uses deterministic local guidance by default. If the server has OPENAI_API_KEY, clicking the button for a demo finding sends the built-in scenario ID, outcome, allowlisted check names and booleans, and coarse error categories to the OpenAI Responses API. RESILIX_AI_MODEL overrides the default model. Network calls may incur costs. Custom journeys have no AI button. Browser assertions always determine the verdict. The adapter was tested with simulated responses. A live model response has not been verified.
+
+## Dashboard and suite behavior in 0.2.1
+
+**Run all scenarios** sends one POST to /api/run with `{"suite":true,"mode":"robust"}`. It streams one result per built-in scenario. Within that request Chromium records one baseline per journey. Each fault runs in a clean browser context against a fresh copy of the recorded synthetic API body, keyed by method and full URL. Identical request attempts remain observable in the browser, including duplicate submits. The service discards recordings when the run ends. Independent runs and custom applications do not share this cache. Page loads, assertions, screenshot creation and report size still scale with scenario count.
+
+The demo store is the synthetic catalog exercised by the runner. Add products, adjust quantities or decrease to zero to remove an item. This tab's cart survives reloads and stays separate from automated test contexts. The checkout and cart fault tests use dedicated fixtures. No payments are processed.
+
+Use the header icon to override the system theme. Select a screenshot for a larger view. If a saved result predates screenshot capture, rerun the scenario to collect new evidence. After updating the source, restart the Node process and reload the dashboard together. An older server can serve new UI files while still running an outdated API.

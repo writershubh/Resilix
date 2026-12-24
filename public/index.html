@@ -20,6 +20,26 @@
           >Resilix</strong
         ><span>Browser testing</span
         ><a href="/products" target="_blank" rel="noopener">Demo store ↗</a>
+        <button id="theme" aria-label="Switch to dark mode">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path id="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+            <g id="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </g>
+          </svg>
+        </button>
       </nav>
     </header>
     <main>
@@ -163,6 +183,26 @@
         </section>
       </div>
     </main>
+    <footer>
+      <div>
+        <strong>Resilix</strong><span>Local browser testing</span
+        ><a
+          href="https://github.com/writershubh/Resilix/blob/main/docs/guide.md"
+          target="_blank"
+          rel="noopener"
+          >User guide ↗</a
+        ><a
+          href="https://github.com/writershubh/Resilix"
+          target="_blank"
+          rel="noopener"
+          >GitHub ↗</a
+        >
+      </div>
+    </footer>
+    <dialog id="viewer" aria-label="Browser screenshot">
+      <form method="dialog"><button>Close ×</button></form>
+      <img id="large" alt="Browser screenshot" />
+    </dialog>
     <script src="/app.js"></script>
   </body>
 </html>

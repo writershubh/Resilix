@@ -2,7 +2,13 @@ const { chromium } = require("playwright");
 const { configure } = require("./config");
 
 // Keep dependencies inside this function so exports exercise exactly the same checks.
-async function observe(page, config, inject, discover = false) {
+async function observe(
+  page,
+  config,
+  inject,
+  discover = false,
+  recordings = new Map(),
+) {
   const { fault: f, url, steps = [], schema } = config;
   const origin = new URL(url).origin;
   const validate = schema
@@ -56,8 +62,25 @@ async function observe(page, config, inject, discover = false) {
         intercepted++;
         return;
       }
-      const response = await route.fetch({ maxRedirects: 0, timeout: 6000 });
-      if (!response.ok()) invalidSource = true;
+      // Record synthetic responses per run. Never cache another application's traffic.
+      const key = req.method() + " " + req.url();
+      let response;
+      if (!custom && inject) {
+        response = recordings.get(key);
+        if (!response) throw Error("Unrecorded request");
+      } else {
+        const source = await route.fetch({ maxRedirects: 0, timeout: 6000 });
+        if (!source.ok()) invalidSource = true;
+        if (custom) response = { response: source };
+        else {
+          response = {
+            status: source.status(),
+            contentType: "application/json",
+            body: await source.text(),
+          };
+          recordings.set(key, response);
+        }
+      }
       if (inject && f.kind === "delay")
         await new Promise((r) => setTimeout(r, 3000));
       if (inject && f.kind === "double")
@@ -69,7 +92,9 @@ async function observe(page, config, inject, discover = false) {
         arrival.push(term);
       }
       if (validate || f.kind === "total") {
-        const json = await response.json();
+        const json = custom
+          ? await response.response.json()
+          : JSON.parse(response.body);
         if (validate && !validate(json)) invalidSource = true;
         if (inject) {
           const obj = Array.isArray(json) ? json[0] : json;
@@ -97,8 +122,12 @@ async function observe(page, config, inject, discover = false) {
               rule: e.keyword,
             })),
           };
-        await route.fulfill({ response, json });
-      } else await route.fulfill({ response });
+        await route.fulfill(
+          custom
+            ? { response: response.response, json }
+            : { status: response.status, json },
+        );
+      } else await route.fulfill(response);
       if (inject) intercepted++;
     } catch {
       issue = "Response could not be replayed";
@@ -252,10 +281,11 @@ test('Resilix regression', async ({browser,baseURL})=>{
   test.setTimeout(90000);
   const config=${JSON.stringify(copy)};
   config.url=new URL(config.url,baseURL).href;
+  const recordings=new Map();
   for(const inject of [false,true]){
     const context=await browser.newContext({serviceWorkers:'block'});
     try{
-      const result=await observe(await context.newPage(),config,inject);
+      const result=await observe(await context.newPage(),config,inject,false,recordings);
       expect(result.issue).toBe('');
       expect(result.passed,JSON.stringify(result.checks)).toBe(true);
     }finally{await context.close()}
@@ -269,8 +299,12 @@ async function execute(
   progress = () => {},
   artifacts = null,
   discover = false,
+  session = null,
 ) {
-  const browser = await chromium.launch({ args: ["--disable-dev-shm-usage"] });
+  const recordings = session?.recordings ?? new Map();
+  const browser =
+    session?.browser ??
+    (await chromium.launch({ args: ["--disable-dev-shm-usage"] }));
   try {
     async function pass(inject) {
       const context = await browser.newContext({
@@ -281,7 +315,13 @@ async function execute(
         if (artifacts)
           await context.tracing.start({ screenshots: true, snapshots: true });
         const page = await context.newPage();
-        const result = await observe(page, config, inject, discover);
+        const result = await observe(
+          page,
+          config,
+          inject,
+          discover,
+          recordings,
+        );
         if (discover) return result;
         const name = inject ? "injected" : "baseline";
         if (artifacts) {
@@ -290,15 +330,22 @@ async function execute(
           await context.tracing.stop({ path: artifacts + "/" + name + ".zip" });
         }
         result.image = (
-          await page.screenshot({ type: "jpeg", quality: 65 })
+          await page.screenshot({
+            type: "jpeg",
+            quality: 90,
+            fullPage: config.mode !== "custom",
+            animations: "disabled",
+          })
         ).toString("base64");
         return result;
       } finally {
         await context.close();
       }
     }
-    progress("Recording baseline");
-    const baseline = await pass(false);
+    const saved = session?.baselines.get(config.url);
+    if (!saved) progress("Recording baseline");
+    const baseline = saved ?? (await pass(false));
+    session?.baselines.set(config.url, baseline);
     if (discover) return baseline;
     progress("Injecting " + config.fault.label);
     const injected = await pass(true);
@@ -335,7 +382,7 @@ async function execute(
       test: exportTest(config),
     };
   } finally {
-    await browser.close();
+    if (!session) await browser.close();
   }
 }
 function runScenario(base, fault, fragile = false, artifacts = null, progress) {
@@ -345,4 +392,35 @@ function runScenario(base, fault, fragile = false, artifacts = null, progress) {
     artifacts,
   );
 }
-module.exports = { execute, runScenario, exportTest };
+async function runSuite(configs, emit, stopped) {
+  const browser = await chromium.launch();
+  const session = { browser, baselines: new Map(), recordings: new Map() };
+  try {
+    for (const config of configs) {
+      if (stopped()) break;
+      try {
+        const result = await execute(
+          config,
+          (stage) => emit({ stage }),
+          null,
+          false,
+          session,
+        );
+        emit({ result });
+      } catch (error) {
+        emit({
+          result: {
+            fault: config.fault,
+            mode: config.mode,
+            status: "inconclusive",
+            severity: "none",
+            explanation: error.message,
+          },
+        });
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+module.exports = { execute, runScenario, exportTest, runSuite };

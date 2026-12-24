@@ -1,29 +1,149 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Demo Commerce · Catalog</title>
     <style>
-      body {
-        font: 16px system-ui;
-        background: #f4f6fa;
-        color: #17243a;
-        padding: 32px;
+      * {
+        box-sizing: border-box;
       }
-      article {
+      body {
+        margin: 0;
+        background: #f4f7f8;
+        color: #17333d;
+        font: 16px/1.5 system-ui;
+      }
+      header {
+        background: #102c35;
+        color: white;
+      }
+      header div,
+      main,
+      aside {
+        max-width: 1040px;
+        margin: auto;
+        padding: 24px 4%;
+      }
+      header div,
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      header p {
+        font-size: 13px;
+        color: #b0d9d2;
+        margin-top: 4px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 15px;
+      }
+      article,
+      #basket {
+        border: 1px solid #d6e1e6;
+        border-radius: 13px;
         background: white;
         padding: 20px;
-        margin: 12px 0;
-        border-radius: 12px;
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      article p {
+        font-size: 13px;
+        color: #506974;
+      }
+      article [data-testid] {
+        font-size: 21px;
+        font-weight: 650;
+        color: #17333d;
       }
       button {
-        padding: 8px 16px;
+        font: 600 14px system-ui;
+        border: 0;
+        border-radius: 8px;
+        padding: 12px 16px;
+        background: #087861;
+        color: white;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0a6656;
+      }
+      button:disabled {
+        cursor: default;
+        background: #e6ebee;
+        color: #51636c;
+      }
+      article button {
+        margin-top: auto;
+      }
+      #cart {
+        white-space: nowrap;
+        color: #103a35;
+        background: #a1f0da;
+      }
+      #notice {
+        color: #0a6756;
+        margin-bottom: 10px;
+      }
+      .line {
+        flex-wrap: wrap;
+        padding: 14px 0;
+        border-bottom: 1px solid #d6e1e6;
+      }
+      .line span:first-child {
+        margin-right: auto;
+      }
+      .line button {
+        padding: 6px 12px;
+      }
+      #basket strong {
+        display: block;
+        margin-top: 16px;
+      }
+      aside {
+        padding-top: 0;
       }
     </style>
   </head>
   <body>
-    <h1>Demo Commerce</h1>
+    <header>
+      <div>
+        <section>
+          <h1>Demo Commerce</h1>
+          <p>Resilix test storefront · Sample products, no real purchases</p>
+        </section>
+        <button id="cart" aria-controls="basket" aria-expanded="false">
+          Cart (0)
+        </button>
+      </div>
+    </header>
     <main id="catalog" aria-live="polite">Loading…</main>
+    <aside>
+      <p id="notice" role="status"></p>
+      <section id="basket" hidden>
+        <h2>Your cart</h2>
+        <div id="items"></div>
+        <strong id="total"></strong>
+      </section>
+    </aside>
     <script src="/products.js"></script>
   </body>
 </html>

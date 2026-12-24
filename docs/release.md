@@ -1,3 +1,5 @@
+This patch batches the full suite into one request, reuses synthetic baseline responses, adds screenshot zoom and handles outdated fault data. It also introduces a working demo cart, a theme switch and footer links. Restart the existing server after upgrading and reload the dashboard.
+
 Test a catalog, cart, checkout or search journey under controlled API failures. Compare both browser screenshots, inspect failed assertions and download a Playwright regression test.
 
 Download Resilix.zip and extract it. In the Resilix directory, use Node.js 22 or newer.

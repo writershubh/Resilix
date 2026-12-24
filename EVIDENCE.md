@@ -67,3 +67,9 @@ The same session retained context across the runner, UI and workflow. The user a
 - The published ZIP SHA-256 is `277430e47c59ae72f8d78cb98f23d47fd6fea4ac568040e6a41ddd76ea641ee5`.
 - A separate interactive Chromium check invoked Run all scenarios on the repaired implementation. All 23 passed. Failed and passed filters displayed zero and 23 entries respectively. Reloading restored the suite.
 - The release run warned about the artifact uploader's deprecated action runtime. The follow-up on main moves the uploader to v6. The published archive remains unchanged.
+
+### 0.2.1 · User-reported issues · 2026-12-24
+
+The running process returned 19 legacy fault definitions without journey names. The dashboard expected a newer response shape. Codex inspected the actual local response, updated version handling and restarted the workspace server. Screenshots from old runs cannot be reconstructed. New images can be enlarged, and missing images show a recovery message.
+
+[Chromium smoke checks](test/ui-smoke.js) counted one suite POST, one products GET across 19 catalog faults, one cart GET, one synthetic checkout POST and two distinct search queries across 23 scenarios. The dashboard verified image decoding, zoom, theme persistence, footer visibility, all 19 catalog options, cart quantities, totals, removal and reload. See the [light](evidence/dashboard.png) and [dark](evidence/dashboard-dark.png) captures. The benchmark still detected the six original defects and passed the 23 repaired scenarios. No thousand-scenario benchmark was run.
