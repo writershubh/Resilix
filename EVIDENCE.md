@@ -133,3 +133,8 @@ Codex, GPT-6 family, exact variant and reasoning effort unavailable on resume. T
 - [Main checks](https://github.com/writershubh/Resilix/actions/runs/51594505066) passed for [714580c](https://github.com/writershubh/Resilix/commit/714580c). The [tag workflow](https://github.com/writershubh/Resilix/actions/runs/51594863023) then passed the test, Docker and packaging jobs and published [v0.5.0](https://github.com/writershubh/Resilix/releases/tag/v0.5.0).
 - Downloaded the published ZIP and SHA256SUMS into a fresh temporary directory. Checksum verification passed for `b91054873b8a50a172f15bd99f174022c2d90589ad96f257ed5f331bbb8a6b98`. Extracted the ZIP, ran npm ci and started the packaged server on a free loopback port. The dashboard contained ContractSync. Posting the renamed revision returned verified, three cards and a passing cart check using the installed Chromium.
 - The submitted build is runnable locally. The release archive predates this verification entry. The evidence on main includes the post-release checks.
+## Competition follow-up · 2026-12-24
+
+[Judge index, five cases, model journal and traceability](docs/codex/README.md) · [Recovered turn settings](evidence/turns.csv)
+
+This supersedes earlier missing effort fields where turn metadata exists. The current P0 request used gpt-6.3-astra with configured low effort according to the 13:47 UTC turn record. Recovered settings do not establish intentional switching. The owner selected single-session work. Independent review and a controlled model comparison remain open. Live AI verification again reported SKIPPED because the key was unavailable.
