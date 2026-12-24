@@ -138,3 +138,9 @@ Codex, GPT-6 family, exact variant and reasoning effort unavailable on resume. T
 [Judge index, five cases, model journal and traceability](docs/codex/README.md) · [Recovered turn settings](evidence/turns.csv)
 
 This supersedes earlier missing effort fields where turn metadata exists. The current P0 request used gpt-6.3-astra with configured low effort according to the 13:47 UTC turn record. Recovered settings do not establish intentional switching. The owner selected single-session work. Independent review and a controlled model comparison remain open. Live AI verification again reported SKIPPED because the key was unavailable.
+
+### Demonstration and participant trial
+
+The [static showcase](https://writershubh.github.io/Resilix/) presents six recorded comparisons and a [silent Chromium walkthrough](showcase/demo.webm). Regenerate with `node scripts/record-demo.js --competition`. The Pages workflow publishes only the HTML, recording, synthetic matrix and comparison screenshot. It has no execution API. The voluntary form downloads a local JSON file. No participant data has been collected or transmitted. Use the [trial protocol](docs/design.md) before making any time-saving claim.
+
+[Scale test](test/scale.js) repeated the same repaired price-null scenario against one recorded baseline. The [measured run](evidence/scale.json) completed 1,000 browser replays in 108.14 seconds with zero failures and one upstream product request. Maximum sampled Node RSS was 159 MiB, excluding Chromium. A separate cancellation stopped after two results. These timings exclude dashboard storage and do not represent 1,000 unique faults. The run used the pre-follow-up runner while other local work was in progress.

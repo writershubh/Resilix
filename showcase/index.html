@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Resilix · Failure lab</title>
+  <style>
+    body {
+      margin: auto;
+      padding: 4vw;
+      max-width: 1040px;
+      font: 17px/1.6 system-ui;
+      background: #0b242d;
+      color: #eefafa;
+    }
+    a,
+    b,
+    small {
+      color: #71ebce;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 60px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+    button,
+    select,
+    textarea,
+    input {
+      padding: 12px;
+      border-radius: 9px;
+      font: inherit;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      background: #71ebce;
+      color: #093731;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    img,
+    video {
+      width: 100%;
+      border-radius: 12px;
+    }
+    section,
+    details {
+      padding: 22px;
+      background: #143740;
+      border-radius: 16px;
+      margin: 22px 0;
+    }
+    label {
+      display: block;
+      margin: 12px 0;
+    }
+    textarea {
+      width: 100%;
+    }
+    li {
+      padding: 5px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    p {
+      max-width: 72ch;
+    }
+  </style>
+  <main>
+    <a href="https://github.com/writershubh/Resilix">Resilix ↗</a>　 /　
+    Recorded Chromium results
+    <h1>HTTP 200. Would you trust the price?</h1>
+    <p>
+      Explore a real test run on a synthetic shop. Pick a fault to compare how
+      the original and repaired frontends handled the same response. This
+      read-only demo runs no remote browser jobs.
+    </p>
+    <section>
+      <label>Failure scenario　<select id="fault"></select></label>
+      <div id="report" aria-live="polite"></div>
+    </section>
+    <h2>Watch the browser test</h2>
+    <video controls muted preload="metadata" src="demo.webm"></video>
+    <h2>What if the API changes tomorrow?</h2>
+    <p>
+      When price becomes unitPrice, ContractSync checks the declaration, units
+      and actual shopping experience before activating a mapping. A currency
+      mismatch pauses purchases.
+    </p>
+    <img
+      src="contractsync.png"
+      alt="Before mapping, prices are unavailable. After verification, headphones cost ₹1499 and Add to cart works."
+    />
+    <p>
+      <a href="https://github.com/writershubh/Resilix/releases"
+        >Download the runner</a
+      >
+      ·
+      <a href="https://github.com/writershubh/Resilix/blob/main/EVIDENCE.md"
+        >Inspect the evidence</a
+      >
+    </p>
+    <details>
+      <summary>Developer usability trial · voluntary, local export</summary>
+      <p>
+        Use the local release and your usual tools to produce a repeatable
+        failing check for a malformed price. Time each attempt until it
+        reproduces twice. Alternate tool order between participants. Leave
+        unfinished attempts blank. Avoid identifying details. Only share the
+        file after reviewing it.
+      </p>
+      <form id="trial">
+        <label
+          >First tool
+          <select name="first">
+            <option>Resilix</option>
+            <option>Usual tools</option>
+          </select></label
+        >
+        <label
+          >Usual tools, seconds
+          <input name="usualSeconds" type="number" min="1"
+        /></label>
+        <label
+          >Resilix, seconds <input name="resilixSeconds" type="number" min="1"
+        /></label>
+        <label
+          >What was confusing or missing?<textarea
+            name="observation"
+            maxlength="700"
+            required
+          ></textarea>
+        </label>
+        <label
+          ><input type="checkbox" required /> I agree to share these anonymous
+          observations for project evaluation.</label
+        >
+        <button>Download my response</button>
+      </form>
+    </details>
+  </main>
+  <script>
+    const select = document.querySelector("select");
+    fetch("benchmark.json")
+      .then((r) => r.json())
+      .then((rows) => {
+        for (const item of rows.filter((r) => r.mode === "fragile"))
+          select.add(new Option(item.id, item.id));
+        select.onchange = () => {
+          const report = document.querySelector("#report");
+          report.replaceChildren();
+          for (const item of rows.filter((r) => r.id === select.value)) {
+            const h = document.createElement("h2");
+            h.textContent =
+              (item.mode === "fragile" ? "Original" : "Repaired") +
+              " · " +
+              item.status;
+            report.append(h);
+            const ul = document.createElement("ul");
+            for (const check of item.checks) {
+              const li = document.createElement("li");
+              li.textContent = (check.pass ? "✓ " : "Failed · ") + check.name;
+              ul.append(li);
+            }
+            report.append(ul);
+          }
+        };
+        select.onchange();
+      })
+      .catch(
+        () =>
+          (document.querySelector("#report").textContent =
+            "Results unavailable. Open the benchmark in the repository."),
+      );
+    document.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [JSON.stringify(Object.fromEntries(new FormData(e.target)), null, 2)],
+          { type: "application/json" },
+        ),
+      );
+      a.download = "trial.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+  </script>
+</html>

@@ -1,0 +1,46 @@
+{
+  "fault": "price-null",
+  "rows": [
+    {
+      "limit": 10,
+      "completed": 10,
+      "failed": 0,
+      "requests": 1,
+      "nodeRssSampleMaxMiB": 108,
+      "seconds": 2.2
+    },
+    {
+      "limit": 50,
+      "completed": 50,
+      "failed": 0,
+      "requests": 1,
+      "nodeRssSampleMaxMiB": 142,
+      "seconds": 5.48
+    },
+    {
+      "limit": 100,
+      "completed": 100,
+      "failed": 0,
+      "requests": 1,
+      "nodeRssSampleMaxMiB": 151,
+      "seconds": 10.97
+    },
+    {
+      "limit": 500,
+      "completed": 500,
+      "failed": 0,
+      "requests": 1,
+      "nodeRssSampleMaxMiB": 157,
+      "seconds": 51.46
+    },
+    {
+      "limit": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "requests": 1,
+      "nodeRssSampleMaxMiB": 159,
+      "seconds": 108.14
+    }
+  ],
+  "cancelledAfter": 2
+}
