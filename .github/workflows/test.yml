@@ -1,16 +1,59 @@
 name: Resilix tests
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm test
       - run: npm run test:browser
       - run: npm run test:export
+      - run: npm run test:ui
+      - run: npm run benchmark
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence
+          path: |
+            evidence/benchmark.json
+            evidence/dashboard.png
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t resilix .
+      - name: Verify container from host
+        run: |
+          docker run -d --name lab -p 127.0.0.1:3000:3000 resilix
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:3000/ > /dev/null
+          curl --max-time 90 -fsS -H 'Content-Type: application/json' -d '{"fault":"price-null"}' http://127.0.0.1:3000/api/run | tail -1 | jq -e '.result.status=="passed" and .result.injected.intercepted==1'
+      - if: failure()
+        run: docker logs lab
+  release:
+    needs: [test, container]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Package verified source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+          git archive --format=zip --prefix=Resilix/ HEAD -o Resilix.zip
+          sha256sum Resilix.zip > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Resilix $GITHUB_REF_NAME" --notes-file docs/release.md Resilix.zip SHA256SUMS

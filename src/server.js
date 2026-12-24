@@ -56,5 +56,5 @@ function createServer() {
   send(200,type,fs.readFileSync(path.join(__dirname,'../public',file)));
  });
 }
-if(require.main===module)createServer().listen(Number(process.env.PORT||3000),'127.0.0.1',function(){console.log('Resilix http://127.0.0.1:'+this.address().port)});
+if(require.main===module)createServer().listen(Number(process.env.PORT||3000),process.env.RESILIX_CONTAINER==='1'?'0.0.0.0':'127.0.0.1',function(){console.log('Resilix http://127.0.0.1:'+this.address().port)});
 module.exports={createServer,products};
