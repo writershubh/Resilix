@@ -1,17 +1,22 @@
 {
   "name": "resilix",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Frontend resilience testing console",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test test/contracts.test.js test/config.test.js",
+    "test": "node --test test/contracts.test.js test/config.test.js test/sync.test.js",
     "test:browser": "node --test test/browser.test.js",
     "evidence": "node src/evidence.js",
     "test:export": "playwright test",
     "validate": "node src/validate.js",
     "benchmark": "node test/benchmark.js",
-    "test:ui": "node test/ui-smoke.js"
+    "test:ui": "node test/ui-smoke.js",
+    "test:sync": "node test/sync-browser.js",
+    "test:quality": "node test/quality.js",
+    "lint": "eslint src public test scripts",
+    "coverage": "node --experimental-test-coverage --test --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-include=src/sync/*.js test/sync.test.js test/sync-browser.js test/quality.js",
+    "verify:ai": "node scripts/verify-ai.js"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +27,11 @@
     "playwright": "^1.66.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.1"
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.5.3"
   }
 }

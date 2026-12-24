@@ -8,7 +8,7 @@ What happens if a product API returns HTTP 200 with a null price? Resilix change
 
 ## Run the app
 
-Use Node.js 22 or newer. Download and extract the [release archive](https://github.com/writershubh/Resilix/releases) or clone this repository. From its root, run
+Use Node.js 22.13+ on the 22.x line or Node.js 24+. Download and extract the [release archive](https://github.com/writershubh/Resilix/releases) or clone this repository. From its root, run
 
 ```sh
 npm ci
@@ -36,6 +36,14 @@ Open [About](http://127.0.0.1:3000/#about) from the dashboard for the product wa
 Choose **Save run** to keep the full report in this browser, then reopen it under **Saved runs**. **Close run** asks what to do with an unsaved scan. JSON downloads remain independent of browser history.
 
 Use the lower-right chat to select questions or choose **Other** to type. [Help and data handling](docs/guide.md#help-chat-and-owner-contact) explains local matching, optional AI and the simulated contact form.
+
+## Try ContractSync
+
+Open [ContractSync](http://127.0.0.1:3000/#sync) and open the store in another tab. Choose **Rename price and title** and **Publish revision**. Compare the raw and adapted screenshots. The store can still sell the product because the adapter supplies the original fields. Next switch INR to USD. The store pauses. Select **Roll back** to verify and restore the original revision.
+
+[Connect a watched file or HTTP provider](docs/guide.md#what-happens-when-a-contract-changes) to try automatic updates without dashboard clicks. This integration targets the product catalog. Custom test URLs remain observation targets.
+
+![Field mappings and raw versus adapted store](evidence/contractsync.png)
 
 ## Judge walkthrough
 
@@ -68,6 +76,9 @@ See [the application and API guide](docs/guide.md) for setup, schema examples, s
 | --- | --- |
 | `npm test` | Schema constraints, configuration and mocked explanation responses |
 | `npm run test:browser` | Browser checks, hidden card regression and second-origin fixture |
+| `npm run lint` | Static checks for source, browser code, scripts and tests |
+| `npm run coverage` | ContractSync unit, provider, Chromium and accessibility checks with coverage gates |
+| `npm run verify:ai` | Optional live synthetic checks using an OpenAI key. Makes three API requests when configured and may incur charges. |
 | `npm run test:ui` | Dashboard, history, report, custom scenario and mobile width |
 | `npm run test:export` | Exported Playwright spec |
 | `npm run benchmark` | Recreate the seeded defect matrix and custom controls |

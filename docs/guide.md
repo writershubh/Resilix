@@ -87,4 +87,36 @@ An unmatched question offers **Contact the owner**. This is a demo. Subject and 
 
 ## What happens when a contract changes?
 
-The built-in schema is loaded at server startup. Custom tests use the uploaded document. Resilix validates responses and flags mismatches. It does not watch for published API changes or rewrite frontend bindings. For example, renaming price to unitPrice violates the original schema. The repaired catalog shows a fallback and disables purchase until its binding is updated. Updating a schema alone cannot tell the UI whether the new field represents the same price, units and currency.
+ContractSync watches a trusted synthetic catalog feed. Custom uploads in the lab still validate a single run. They never change a remote website.
+
+### Try a live file change
+
+From the project root, start a fresh instance in a terminal after installing Chromium. Keep the terminal open.
+
+```sh
+feed=$(mktemp -d)
+echo "$feed"
+node scripts/provider.js original > "$feed/catalog.json"
+RESILIX_PROVIDER_FILE="$feed/catalog.json" PORT=3100 npm start
+```
+
+Open [the watched store](http://127.0.0.1:3100/products) and [the monitor](http://127.0.0.1:3100/#sync). In a second terminal in the project root, set `feed` to the printed directory. Publish each change separately. Wait for verification between changes.
+
+```sh
+publish_revision() {
+  node scripts/provider.js "$1" > "$feed/next.json" && mv "$feed/next.json" "$feed/catalog.json"
+}
+publish_revision renamed
+publish_revision currency
+publish_revision original
+```
+
+Alternatively set only RESILIX_PROVIDER_URL to a fixed trusted HTTP(S) endpoint serving the same JSON. Redirects are disabled. A snapshot contains revision, schema and data together. Use the output of `node scripts/provider.js renamed` as a template. Keep snapshots below 256 KiB and use 1–100 synthetic items. The watcher polls every three seconds, skipping unchanged snapshots. Use **Check now** to retry a failed browser check.
+
+### Compatibility policy
+
+The adapter compares each required field to [the storefront schema](../schemas/product.json). For a rename, replace the key in both properties and required and add `"x-resilix-from": "price"` to the new field definition. Price accepts unitPrice with x-unit INR, stock accepts availableUnits with x-unit items and id accepts productId with x-unit product-id. Constraints must match. Extra fields are dropped. Validation covers the projected consumer data. The adapter does not implement arbitrary OpenAPI migrations or validate every constraint of ignored fields.
+
+A staged Chromium page receives the proposed response through interception. It checks card visibility, titles, prices, disabled buttons and a cart total when an item is purchasable. Only then does GET /api/products serve the new mapping. The plain /products page listens to /api/sync/events. GET /api/sync returns the latest decision and ten recent attempts. These records live in memory. During verification or review the product endpoint returns 503. Correct the source or choose **Restore original** in demo mode. Demo rollback rechecks the preceding accepted snapshot. Changes affect the shared store, so use a separate instance for the fixed lab benchmarks.
+
+**Suggest a mapping** is available on the ambiguous demo. Without credentials the guidance is local. With OPENAI_API_KEY the server sends only a fixed synthetic pair of field definitions. An accepted model suggestion selects reviewed text. It cannot approve a revision. The optional `npm run verify:ai` checks this route's model helper, help matching and synthetic fault explanation.
