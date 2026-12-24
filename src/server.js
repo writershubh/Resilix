@@ -53,6 +53,26 @@ function createServer() {
         req.headers["sec-fetch-site"] === "cross-site")
     )
       return send(403, "text/plain", "Origin mismatch");
+    if (url.pathname === "/api/help" && req.method === "POST") {
+      let body = "";
+      for await (const chunk of req) {
+        body += chunk;
+        if (body.length > 4096)
+          return send(413, "text/plain", "Question too long");
+      }
+      let question;
+      try {
+        question = JSON.parse(body)?.question?.trim();
+      } catch {}
+      if (!question || question.length > 500)
+        return send(
+          400,
+          "text/plain",
+          "Enter a question of up to 500 characters.",
+        );
+      const match = await require("./help").matchQuestion(question);
+      return send(200, "application/json", JSON.stringify(match));
+    }
     if (url.pathname === "/api/cart")
       return send(
         200,
@@ -232,15 +252,19 @@ function createServer() {
       "/products": "products.html",
       "/style.css": "style.css",
       "/app.js": "app.js",
+      "/help.js": "help.js",
+      "/help.json": "help.json",
       "/products.js": "products.js",
     };
     const file = Object.hasOwn(files, url.pathname) && files[url.pathname];
     if (!file) return send(404, "text/plain", "Not found");
-    const type = file.endsWith(".css")
-      ? "text/css"
-      : file.endsWith(".js")
-        ? "text/javascript"
-        : "text/html";
+    const type = file.endsWith(".json")
+      ? "application/json"
+      : file.endsWith(".css")
+        ? "text/css"
+        : file.endsWith(".js")
+          ? "text/javascript"
+          : "text/html";
     send(200, type, fs.readFileSync(path.join(__dirname, "../public", file)));
   });
 }

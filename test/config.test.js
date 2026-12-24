@@ -72,3 +72,48 @@ test("explanation adapter handles structured response and rejects failures", asy
   mock.mock.mockImplementation(async () => new Response("", { status: 429 }));
   await assert.rejects(() => explain(result), /429/);
 });
+
+test("help uses local fallback, validates AI topic IDs and handles unknown questions", async (t) => {
+  const { matchQuestion } = require("../src/help");
+  const prior = process.env.OPENAI_API_KEY;
+  t.after(() => {
+    if (prior) process.env.OPENAI_API_KEY = prior;
+    else delete process.env.OPENAI_API_KEY;
+  });
+  delete process.env.OPENAI_API_KEY;
+  assert.deepEqual(await matchQuestion("Can I export my report?"), {
+    id: "save",
+    source: "local",
+  });
+  assert.equal((await matchQuestion("Where do I find a receipt?")).id, null);
+  process.env.OPENAI_API_KEY = "test-only";
+  const answer = (text) =>
+    Response.json({ output: [{ content: [{ type: "output_text", text }] }] });
+  const mock = t.mock.method(global, "fetch", async () => answer("results"));
+  assert.deepEqual(await matchQuestion("What does this number mean?"), {
+    id: "results",
+    source: "ai",
+  });
+  mock.mock.mockImplementation(async () => answer("unknown"));
+  assert.equal((await matchQuestion("unknown topic")).id, null);
+  mock.mock.mockImplementation(async () => answer("unlisted answer"));
+  assert.equal((await matchQuestion("unknown topic")).id, null);
+  mock.mock.mockImplementation(async () => new Response("", { status: 429 }));
+  assert.deepEqual(await matchQuestion("How do I start testing?"), {
+    id: "start",
+    source: "local",
+  });
+});
+
+test("renaming price breaks the existing contract and does not remap frontend fields", () => {
+  const { inspect } = require("../src/contracts");
+  const data = structuredClone(require("../src/server").products);
+  for (const product of data) {
+    product.unitPrice = product.price;
+    delete product.price;
+  }
+  const result = inspect(data);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((e) => e.params.missingProperty === "price"));
+  assert.equal(data[0].price, undefined);
+});

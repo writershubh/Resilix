@@ -112,3 +112,26 @@ test("allowlisted external fixture replays a user-defined fill and click", async
   assert.equal(r.injected.contract.valid, false);
   assert.deepEqual(r.baseline.endpoints, ["GET /quote"]);
 });
+
+test("catalog falls back when the API renames price to unitPrice", async (t) => {
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const browser = await require("playwright").chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.route("**/api/products", async (route) => {
+      const source = await route.fetch();
+      const data = await source.json();
+      data[0].unitPrice = data[0].price;
+      delete data[0].price;
+      await route.fulfill({ response: source, json: data });
+    });
+    await page.goto("http://127.0.0.1:" + server.address().port + "/products");
+    const first = page.locator("#catalog article").first();
+    assert.equal(await first.getByTestId("price").innerText(), "Price unavailable");
+    assert.ok(await first.getByRole("button").isDisabled());
+  } finally {
+    await browser.close();
+  }
+});

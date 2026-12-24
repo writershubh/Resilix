@@ -1,6 +1,6 @@
 {
   "name": "resilix",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Frontend resilience testing console",
   "main": "src/server.js",
   "scripts": {

@@ -1,0 +1,127 @@
+[
+  {
+    "id": "start",
+    "question": "How do I run my first test?",
+    "keywords": [
+      "first test",
+      "get started",
+      "start testing",
+      "run a test",
+      "run a scenario",
+      "tutorial",
+      "beginner",
+      "demo",
+      "use resilix"
+    ],
+    "answer": "In Test setup, select Product catalog, price is null and Original. Click Run scenario. Compare the two screenshots, then switch to Repaired and run again. The repaired catalog should show “Price unavailable” and disable purchase."
+  },
+  {
+    "id": "results",
+    "question": "What do the scan results mean?",
+    "keywords": [
+      "score",
+      "pass rate",
+      "failed",
+      "inconclusive",
+      "blocked",
+      "verdict",
+      "charts",
+      "scan insights",
+      "results",
+      "baseline",
+      "replay",
+      "silent failure"
+    ],
+    "answer": "The baseline shows the normal page. The replay tests it under a fault. Failed means a browser check broke. Inconclusive means the baseline or fault could not be verified. Pass rate excludes inconclusive cases. Open Scan insights and select a bar to investigate."
+  },
+  {
+    "id": "custom",
+    "question": "How do I test my own app?",
+    "keywords": [
+      "my own app",
+      "my website",
+      "custom application",
+      "allowlist",
+      "resilix_origins",
+      "openapi",
+      "upload",
+      "import",
+      "discover requests",
+      "my api",
+      "my site",
+      "custom url"
+    ],
+    "answer": "Start Resilix with your trusted test origin in RESILIX_ORIGINS. Choose Custom application, enter the page URL and select Discover requests. Pick a GET endpoint and enter the visible text you expect before and after the fault. For field mutations, upload a JSON Schema or OpenAPI JSON file."
+  },
+  {
+    "id": "contract",
+    "question": "Will a contract change update my frontend?",
+    "keywords": [
+      "contract change",
+      "api changes",
+      "change the api",
+      "schema changes",
+      "sync",
+      "automatic",
+      "automatically",
+      "frontend",
+      "rename",
+      "renamed",
+      "field mapping",
+      "update my ui"
+    ],
+    "answer": "Resilix checks responses against the supplied contract. It does not rewrite your frontend or monitor a live specification. If price becomes unitPrice, the frontend still needs an updated field mapping. Refresh the contract and replay the affected tests."
+  },
+  {
+    "id": "save",
+    "question": "How do I save or export a run?",
+    "keywords": [
+      "save",
+      "saved",
+      "history",
+      "export",
+      "report",
+      "download",
+      "playwright",
+      "regression",
+      "restore",
+      "screenshot"
+    ],
+    "answer": "After a scan, select Save run to keep it in this browser. Reopen it under Saved runs. JSON report downloads the full run. Playwright test downloads the selected scenario for replay. Check screenshots and test steps before sharing."
+  },
+  {
+    "id": "faults",
+    "question": "Which failures can I simulate?",
+    "keywords": [
+      "simulate",
+      "faults",
+      "fault types",
+      "chaos",
+      "latency",
+      "offline",
+      "network",
+      "delays",
+      "http 500",
+      "missing fields",
+      "race condition",
+      "duplicate order",
+      "null price"
+    ],
+    "answer": "Try missing or mistyped data, null values, an HTTP 500, a dropped connection or a delayed response. The built-in store also tests incorrect cart totals, failed orders, rapid double submissions and search results arriving out of order."
+  },
+  {
+    "id": "ai",
+    "question": "Do I need an AI key?",
+    "keywords": [
+      "ai key",
+      "api key",
+      "openai",
+      "llm",
+      "model",
+      "ai explanation",
+      "ai assistance",
+      "openai_api_key"
+    ],
+    "answer": "Browser tests and help topics work without a key. Set OPENAI_API_KEY on the server to enable AI matching for typed questions and optional explanations for demo findings. Never paste a key into chat."
+  }
+]

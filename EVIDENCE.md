@@ -97,3 +97,9 @@ Codex implemented three selectable fault previews and a shortcut to configure ea
 Codex recorded the original and repaired null-price journeys in a clean local Playwright context using [the recording script](scripts/record-demo.js). The [silent walkthrough](public/walkthrough.webm) uses on-screen instructions. Chromium verified playback at 1280 × 720 for a file duration of 29.24 seconds, seeking, and loading the example into setup.
 
 The theme menu was checked visually and tested with emulated light and dark device preferences. Explicit choices stayed fixed and Device settings followed changes and persisted across reload. The dashboard suite, three browser tests and 22 Node tests passed.
+
+### 0.4.0 · First-use guidance and help · 2026-12-24
+
+Codex moved the walkthrough ahead of the lab and added sticky navigation and [multi-select help](evidence/help.png). The Chromium smoke test checked section ordering at five widths, header position after scrolling, two local answers without POST requests, a typed local match and an unmatched question. The mobile contact form displayed confirmation with no extra POST. No email integration or delivery is claimed.
+
+The 24 Node tests included simulated model matches, unknown results, invalid model output and rate limiting. No live AI key was available. The four browser tests included a simulated rename of price to unitPrice. The original schema rejected the changed payload, and the storefront showed Price unavailable and disabled purchasing. This verifies fallback behavior. Automatic frontend synchronization is outside the current implementation. The exported Playwright regression passed.

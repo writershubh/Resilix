@@ -35,6 +35,8 @@ Open [About](http://127.0.0.1:3000/#about) from the dashboard for the product wa
 
 Choose **Save run** to keep the full report in this browser, then reopen it under **Saved runs**. **Close run** asks what to do with an unsaved scan. JSON downloads remain independent of browser history.
 
+Use the lower-right chat to select questions or choose **Other** to type. [Help and data handling](docs/guide.md#help-chat-and-owner-contact) explains local matching, optional AI and the simulated contact form.
+
 ## Judge walkthrough
 
 1. In **Product catalog**, select **price is null** and **Original**. Run the scenario. The baseline renders three cards. The replay records a toFixed error and a failed purchase check.

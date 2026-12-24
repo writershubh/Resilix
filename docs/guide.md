@@ -76,3 +76,15 @@ Open the header theme icon to select Light, Dark or Device settings. Device sett
 Use **View scan insights** or scroll below the browser evidence. The outcome bars show the shares and counts of passed, failed and inconclusive scenarios by journey or fault family. Select a bar and a scenario to see its screenshots.
 
 Browser checks compares individual assertions across the baseline and replay. The denominators can differ because recovery checks depend on the fault. The contract ring excludes unchecked responses. A violation is expected for many injected faults. The important question is whether the user-facing checks still passed. The failure chart shows the critical and silent shares of failed scenarios. A single failure can count in both categories.
+
+## Help chat and owner contact
+
+Use the chat button in the lower-right corner. Pick one or more topics and click **Get answers**. These answers come from [the local help catalog](../public/help.json) and require no AI call. **Other** enables free text. Type up to 500 characters and click **Send**. Use **Choose more questions** to continue.
+
+With OPENAI_API_KEY set on the server, typed questions and the public catalog go to the OpenAI Responses API for matching. RESILIX_AI_MODEL overrides the model. The service accepts only a listed topic ID or an unknown result. Without a key, or on service failure, the server uses local phrase matching. Do not enter secrets or private data. No run reports or conversation history are included in matching requests.
+
+An unmatched question offers **Contact the owner**. This is a demo. Subject and message stay in the page. Send displays a confirmation and clears the form without sending email or storing a support ticket.
+
+## What happens when a contract changes?
+
+The built-in schema is loaded at server startup. Custom tests use the uploaded document. Resilix validates responses and flags mismatches. It does not watch for published API changes or rewrite frontend bindings. For example, renaming price to unitPrice violates the original schema. The repaired catalog shows a fallback and disables purchase until its binding is updated. Updating a schema alone cannot tell the UI whether the new field represents the same price, units and currency.

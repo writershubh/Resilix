@@ -62,7 +62,11 @@ const server = createServer().listen(0, "127.0.0.1", async () => {
       if (width >= 800) await checkGrid();
       const intro = await page.locator(".lab-intro").boundingBox();
       const lab = await page.locator("#lab h1").boundingBox();
-      assert.ok(intro && intro.y + intro.height <= lab.y);
+      const walkthrough = await page.locator("#walkthrough").boundingBox();
+      assert.ok(
+        intro.y + intro.height <= walkthrough.y &&
+          walkthrough.y + walkthrough.height <= lab.y,
+      );
       assert.ok(
         await page.evaluate(() => document.body.scrollWidth <= innerWidth),
       );
@@ -70,6 +74,42 @@ const server = createServer().listen(0, "127.0.0.1", async () => {
     await page.screenshot({ path: "evidence/landing.png", fullPage: true });
     await page.click("#watch");
     await page.waitForURL("**/#walkthrough");
+    const header = await page.locator("header").boundingBox();
+    assert.equal(header.y, 0);
+    assert.ok(
+      (await page.locator("#walkthrough").boundingBox()).y >= header.height,
+    );
+    const posts = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST") posts.push(r.url());
+    });
+    await page.click("#helpToggle");
+    await page.locator("#topics button").first().click();
+    await page.locator("#topics button").nth(1).click();
+    await page.screenshot({ path: "evidence/help.png" });
+    await page.click("#answerHelp");
+    assert.equal(await page.locator("#conversation .answer").count(), 2);
+    assert.equal(posts.length, 0);
+    await page.setViewportSize({ width: 390, height: 760 });
+    await page.click("#moreTopics");
+    await page.locator("#topics button").last().click();
+    await page.fill("#question", "How do I export a report?");
+    await page.press("#question", "Enter");
+    await page.getByText("LOCAL MATCH", { exact: true }).waitFor();
+    await page.click("#moreTopics");
+    await page.locator("#topics button").last().click();
+    await page.fill("#question", "Can I request a receipt?");
+    await page.click("#answerHelp");
+    await page.click(".contactLink");
+    await page.fill("#subject", "Test only");
+    await page.fill("#message", "Synthetic feedback");
+    await page.click("#sendContact");
+    await page.locator("#thanks").waitFor();
+    assert.equal(posts.length, 2);
+    assert.ok(posts.every((url) => url.endsWith("/api/help")));
+    await page.click("#doneContact");
+    await page.click("#closeHelp");
+    await page.setViewportSize({ width: 1280, height: 900 });
     const video = page.locator("#demoVideo");
     assert.ok(await video.isVisible());
     await video.evaluate((v) => v.play());
